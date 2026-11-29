@@ -74,7 +74,7 @@
   const E = () => S.data.explore;
   const ids = wi => WORLDS[wi].q.concat(WORLDS[wi].extra || []);
   const solvedIn = wi => ids(wi).filter(i => E().solved[i]).length;
-  function unlocked(wi) { const w = WORLDS[wi]; return wi === 0 || (w.after != null ? !!E().done[w.after] : w.link != null ? unlocked(w.link) : !!E().done[wi - 1]); }
+  function unlocked(wi) { return true; } // semua dunia terbuka
 
   function rng(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
@@ -310,7 +310,7 @@
           if (t.type === 'shape') { openShape(t.sh); return; }
           if (t.type === 'studi') { openStudi(t.st); return; }
           const to = t.p.to;
-          if (!unlocked(to)) { A.sfx('tick'); say(`Portal terkunci. Selesaikan misi di ${D.short} dulu (${solvedIn(wi)}/${D.q.length}).`); return; }
+          // semua portal terbuka
           ex.w = to; ex.pos = t.p.at ? { w: to, x: t.p.at[0], y: t.p.at[1] } : null; S.save(); PP.go('jelajah');
         }
 
@@ -399,9 +399,11 @@
         }
         function openWard() {
           const draw = () => {
+            const guruAvs = Object.keys(PP.AV_GURU || {});
             PP.ui.modal(`<h2 class="h-title">Lemari Gaya <span class="pill"><img class="pi" src="assets/img/new/m_coin.png" alt="">${ex.coins}</span></h2>
-              <p class="small muted" style="margin:0">Karakter</p><div class="x-ward">${Object.keys(PP.AV).map(k => `<button class="x-it ${S.data.avatar === k ? 'on' : ''}" data-av="${k}">${PP.img(PP.AV[k].idle)}<span>${PP.AV[k].name}</span></button>`).join('')}</div>
-              <p class="small muted" style="margin:6px 0 0">Aksesori</p><div class="x-ward">${ITEMS.map(it => { const own = ex.owned[it.id], on = ex.equip[it.id]; return `<button class="x-it ${on ? 'on' : ''}" data-it="${it.id}">${PP.img(it.img)}<span>${it.name}</span><em>${own ? (on ? 'Dipakai' : 'Pakai') : it.price + ' koin'}</em></button>`; }).join('')}</div>
+              <p class="small muted" style="margin:0">🎒 Karakter Siswa</p><div class="x-ward">${Object.keys(PP.AV).map(k => `<button class="x-it ${S.data.avatar === k ? 'on' : ''}" data-av="${k}">${PP.img(PP.AV[k].idle)}<span>${PP.AV[k].name}</span></button>`).join('')}</div>
+              ${guruAvs.length ? `<p class="small muted" style="margin:8px 0 0">👩‍🏫 Karakter Guru</p><div class="x-ward">${guruAvs.map(k => `<button class="x-it ${S.data.avatar === k ? 'on' : ''}" data-av="${k}">${PP.img(PP.AV_GURU[k].idle)}<span>${PP.AV_GURU[k].name}</span></button>`).join('')}</div>` : ''}
+              <p class="small muted" style="margin:8px 0 0">✨ Aksesori</p><div class="x-ward">${ITEMS.map(it => { const own = ex.owned[it.id], on = ex.equip[it.id]; return `<button class="x-it ${on ? 'on' : ''}" data-it="${it.id}">${PP.img(it.img)}<span>${it.name}</span><em>${own ? (on ? 'Dipakai' : 'Pakai') : it.price + ' koin'}</em></button>`; }).join('')}</div>
               <div class="row center"><button class="btn green" data-close>Selesai</button></div>`);
             PP.$$('[data-av]').forEach(b => b.onclick = () => { S.data.avatar = b.dataset.av; S.save(); A.sfx('tick'); $('xWardImg').src = `assets/img/${PP.me().idle}.png`; draw(); });
             PP.$$('[data-it]').forEach(b => b.onclick = () => {
@@ -540,7 +542,7 @@
             else if (pol) PPArt.draw(ctx, 'polisi', Math.floor(n.t * 6) % 8, n.x, n.y, { flip: n.f < 0 });
             else { const spr = owl ? OWLF[Math.floor(n.t * 5) % 4] : n.spr; PP.Life.drawHuman(ctx, imgs[spr] || imgs[n.spr], spr, n.x, n.y - lift, h, n.f, n.t, owl ? 0 : n.amp, null, n.outfit || ''); }
             label(n.name, n.x, n.y - h - 18 - (owl ? 8 * K : 0), '#fff');
-            if (lt && life.mark) life.mark(ctx, n, n.x, n.y - h - 30, !!ex.solved[n.q], time); else if (ex.solved[n.q]) badge(n.x, n.y - h - 6 - (owl ? 8 * K : 0), '✓', '#8fe07a'); else badge(n.x, n.y - h - 6 - (owl ? 8 * K : 0) + Math.sin(time * 5) * 2, '!', '#ffd34d');
+            if (lt && life.mark) life.mark(ctx, n, n.x, n.y - h - 30, !!ex.solved[n.q], time);
           } });
           if (ex.equip.owl) list.push({ y: pet.y, f: () => { shadow(pet.x, pet.y, 8); drawImg('owl_0', pet.x, pet.y - 6 + Math.sin(time * 6) * 2, 26); } });
           if (SV) for (const o of SV.nearby(wi)) {

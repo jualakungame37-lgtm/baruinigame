@@ -9,13 +9,13 @@
   /* ---- struktur sintak (urutan sesuai prompt) ---- */
   const SEC = [
     { id: 'A', t: 'A. Kegiatan Pendahuluan', ic: 'sun', cls: 'pa', items: [
-      { k: 'a1', t: 'Salam Pembuka — Menyapa Siswa', p: 'salam' },
-      { k: 'a2', t: 'Memastikan Kelas Sudah Bersih', p: 'bersih' },
-      { k: 'a3', t: 'Berdoa Mulai Belajar', p: 'doa' },
+      { k: 'a1', t: 'Salam Pembuka — Menyapa Siswa', go: 'pendahuluan' },
+      { k: 'a2', t: 'Memastikan Kelas Sudah Bersih', go: 'pendahuluan-sepakat' },
+      { k: 'a3', t: 'Berdoa Mulai Belajar', go: 'pendahuluan-doa' },
       { k: 'a4', t: 'Absen Kehadiran', go: 'absen' },
-      { k: 'a5', t: 'Menyanyikan Lagu Kebangsaan (Jika Perlu)', p: 'lagu' },
-      { k: 'a6', t: 'Kesepakatan Kelas', p: 'sepakat' },
-      { k: 'a7', t: 'Apersepsi dan Motivasi', p: 'apersepsi' },
+      { k: 'a5', t: 'Menyanyikan Lagu Kebangsaan (Jika Perlu)', go: 'pendahuluan-lagu' },
+      { k: 'a6', t: 'Kesepakatan Kelas', go: 'pendahuluan-sepakat' },
+      { k: 'a7', t: 'Apersepsi dan Motivasi', go: 'pendahuluan-aps1' },
       { k: 'a8', t: 'Tujuan Pembelajaran', go: 'tujuan' }] },
     { id: 'B', t: 'B. Kegiatan Inti', ic: 'target', cls: 'pb', items: [
       { h: '1. Orientasi Peserta Didik pada Masalah' },
@@ -24,11 +24,11 @@
       { h: '2. Mengorganisasikan Peserta Didik' },
       { k: 'b2', t: 'Mengorganisasikan Peserta Didik', p: 'organisasi', sub: 1 },
       { h: '3. Membimbing Penyelidikan Pribadi/Kelompok melalui Akses Digital' },
-      { k: 'b3a', t: 'a. LKPD Eksplorasi Pembelajaran Pythagoras', go: 'eksplorasi', sub: 1 },
-      { k: 'b3b', t: 'b. LKPD Peta Petualangan', go: 'peta', sub: 1 },
-      { k: 'b3c', t: 'c. LKPD Game dan Tantangan', go: 'games', sub: 1 },
+      { k: 'b3a', t: 'a. Eksplorasi Pembelajaran Pythagoras', go: 'eksplorasi', sub: 1 },
+      { k: 'b3b', t: 'b. Peta Petualangan', go: 'peta', sub: 1 },
+      { k: 'b3c', t: 'c. Game dan Tantangan', go: 'games', sub: 1 },
       { h: '4. Mengembangkan dan Menyajikan Hasil' },
-      { k: 'b4', t: 'Mengembangkan dan Menyajikan Hasil', p: 'sajikan', sub: 1 },
+      { k: 'b4', t: 'Mengembangkan dan Menyajikan Hasil', go: 'presentasi', sub: 1 },
       { h: '5. Menganalisis dan Mengevaluasi Proses Pemecahan Masalah' },
       { k: 'b5', t: 'Menganalisis dan Mengevaluasi Proses Pemecahan Masalah', p: 'evaluasi', sub: 1 }] },
     { id: 'C', t: 'C. Kegiatan Penutup', ic: 'flag', cls: 'pc', items: [

@@ -89,7 +89,7 @@
     const p = P(), nextK = (STEPS.find(s => !done(s[0])) || [])[0];
     const ic = { doa: A.crescent(), sepakat: A.icons.belajar, lagu: A.flag(), absen: PP.ICONS.absen, aps1: A.icons.perlengkapan, aps2: A.icons.waktu };
     root.innerHTML = `<div class="pdk pd-hub"><div class="pd-hubhead"><div class="pd-hubic">${PP.ICONS.pendahuluan}</div><div><h2 class="h-title" style="margin:0">Kegiatan Pendahuluan</h2><p class="small" style="margin:0">Ikuti urutan ini sebelum masuk ke materi Teorema Pythagoras.</p></div></div>
-      <ol class="pd-flow">${STEPS.map((s, i) => { const lock = (s[0] === 'aps1' || s[0] === 'aps2') && !done('absen'); return `<li><button class="pd-fl ${done(s[0]) ? 'ok' : ''} ${s[0] === nextK ? 'next' : ''}" data-s="${s[0]}" ${lock ? 'data-lock="1"' : ''}><span class="pd-fn">${done(s[0]) ? '✓' : i + 1}</span><span class="pd-fi">${ic[s[0]]}</span><b>${s[1]}</b><small>${lock ? 'Setelah absensi' : done(s[0]) ? 'Selesai' : s[0] === nextK ? 'Berikutnya' : 'Belum'}</small></button></li>`; }).join('')}</ol>
+      <ol class="pd-flow">${STEPS.map((s, i) => { const lock = false; return `<li><button class="pd-fl ${done(s[0]) ? 'ok' : ''} ${s[0] === nextK ? 'next' : ''}" data-s="${s[0]}" ${lock ? 'data-lock="1"' : ''}><span class="pd-fn">${done(s[0]) ? '✓' : i + 1}</span><span class="pd-fi">${ic[s[0]]}</span><b>${s[1]}</b><small>${lock ? 'Setelah absensi' : done(s[0]) ? 'Selesai' : s[0] === nextK ? 'Berikutnya' : 'Belum'}</small></button></li>`; }).join('')}</ol>
       <div class="pd-hubnav"><button class="btn green lg" id="pdGo">${nextK ? (STEPS.some(s => done(s[0])) ? 'Lanjutkan' : 'Mulai Kegiatan') : 'Mulai Belajar Pythagoras'}</button><button class="btn" id="pdReset">Ulangi dari awal</button></div></div>`;
     $$('.pd-fl', root).forEach(b => b.onclick = () => { if (b.dataset.lock) { PP.ui.toast('Selesaikan absensi dulu, baru Apersepsi.'); sfx('wrong'); return; } p.flow = true; S.save(); goStep(b.dataset.s); });
     $('#pdGo').onclick = () => { p.flow = true; S.save(); goStep(nextK || null); };
@@ -220,17 +220,20 @@
         <div class="pd-vctl" id="vCtl"><button class="pd-vb" id="vPlay" aria-label="Putar">▶</button><input type="range" id="vSeek" min="0" max="1000" value="0" aria-label="Posisi video"><span class="pd-vt" id="vTime">0:00</span><button class="pd-vb" id="vMute" aria-label="Suara">🔊</button><input type="range" id="vVol" min="0" max="1" step="0.05" value="1" aria-label="Volume video"><button class="pd-vb" id="vFs" aria-label="Layar penuh">⛶</button></div></div>
         <div class="pd-lgside"><div class="pd-hormat" aria-hidden="true">${A.char({ sex: 'm', pose: 'hormat' })}</div><div class="pd-file"><div class="pd-fname" id="vName">Belum ada file</div><div class="row"><label class="btn sm blue" for="vFile" id="vPick">Pilih Video</label><input type="file" id="vFile" accept="video/mp4,video/*" hidden><button class="btn sm" id="vDel" hidden>Hapus</button></div></div></div></div></div>`);
     const vid = $('#vid'), ctl = $('#vCtl'); let url = null, played = false;
+    const DEF = 'assets/video/lagu_kebangsaan.mp4';   // video bawaan aplikasi (Garuda Pancasila karaoke); unggahan guru menggantikannya
+    const setDef = () => { if (url) URL.revokeObjectURL(url); url = DEF; vid.preload = 'auto'; vid.src = DEF; vid.load(); $('#vEmpty').hidden = true; $('#vName').textContent = 'Lagu Kebangsaan · video bawaan aplikasi'; $('#vDel').hidden = true; $('#vPick').textContent = 'Ganti Video'; ctl.classList.remove('dis'); };
     const setUrl = (blob, name) => { if (url) URL.revokeObjectURL(url); url = blob ? URL.createObjectURL(blob) : null; if (url) vid.src = url; else vid.removeAttribute('src'); vid.load(); $('#vEmpty').hidden = !!url; $('#vName').textContent = blob ? `${name || 'video'} · ${(blob.size / 1048576).toFixed(1)} MB` : 'Belum ada file'; $('#vDel').hidden = !blob; $('#vPick').textContent = blob ? 'Ganti Video' : 'Pilih Video'; ctl.classList.toggle('dis', !blob); };
     cur.off.push(() => { try { vid.onplay = vid.onpause = vid.onended = vid.ontimeupdate = vid.onerror = null; vid.pause(); vid.removeAttribute('src'); vid.load(); } catch (e) { } if (url) URL.revokeObjectURL(url); url = null; if (ducked) { ducked = false; Duck.off(); } });
+    vid.onerror = () => { if (!$('#vEmpty')) return; $('#vEmpty').hidden = false; $('#vEmpty').innerHTML = '<b>Video belum bisa dimuat</b><span>Muat ulang halaman (Ctrl+F5), atau pakai tombol Pilih Video.</span>'; };
     let ducked = false; const dOn = () => { if (!ducked) { ducked = true; Duck.on(); } }, dOff = () => { if (ducked) { ducked = false; Duck.off(); } };
-    DB.get('anthem').then(r => { if (r && r.blob) setUrl(r.blob, r.name); else setUrl(null); }).catch(() => { setUrl(null); $('#vName').textContent = 'Penyimpanan video tidak tersedia di peramban ini'; });
+    DB.get('anthem').then(r => { if (r && r.blob) setUrl(r.blob, r.name); else setDef(); }).catch(() => { setDef(); });
     $('#vFile').onchange = async e => {
       const f = e.target.files && e.target.files[0]; if (!f) return; if (!/^video\//.test(f.type) && !/\.(mp4|webm|mov|m4v|ogv)$/i.test(f.name)) return PP.ui.toast('Pilih file video (MP4).');
       if (f.size > 400 * 1048576) return PP.ui.toast('Video terlalu besar (maksimal 400 MB).');
       setUrl(f, f.name); let saved = true; try { await DB.set('anthem', { blob: f, name: f.name, t: Date.now() }); } catch (er) { saved = false; }
       PP.ui.toast(saved ? 'Video disimpan di perangkat ini.' : 'Video dipakai sementara (tidak bisa disimpan di peramban ini).'); e.target.value = '';
     };
-    $('#vDel').onclick = () => PP.ui.confirm('Hapus video lagu kebangsaan dari perangkat ini?', 'Ya, hapus', async () => { vid.pause(); try { await DB.del('anthem'); } catch (e) { } setUrl(null); played = false; refresh(); });
+    $('#vDel').onclick = () => PP.ui.confirm('Hapus video unggahan dan kembali ke video bawaan aplikasi?', 'Ya, hapus', async () => { vid.pause(); try { await DB.del('anthem'); } catch (e) { } setDef(); played = false; refresh(); });
     $('#vPlay').onclick = () => { if (!url) return PP.ui.toast('Unggah video dulu.'); vid.paused ? vid.play().catch(() => { }) : vid.pause(); };
     $('#vSeek').oninput = e => { if (vid.duration) vid.currentTime = vid.duration * e.target.value / 1000; };
     $('#vVol').oninput = e => { vid.volume = +e.target.value; vid.muted = vid.volume === 0; $('#vMute').textContent = vid.muted ? '🔇' : '🔊'; };
@@ -294,7 +297,6 @@
 
   function aps(root, n) {
     const Q = n === 1 ? Q1 : Q2, D = n === 1 ? D1 : D2, key = 'aps' + n;
-    if (!done('absen')) { root.innerHTML = frame(key, `<div class="pd-lock"><h2 class="pd-title sm">Apersepsi dibuka setelah absensi</h2><p>Selesaikan kegiatan absensi dulu ya.</p></div>`); nav([{ id: 'pdA', t: 'Ke Absensi', c: 'green', f: () => PP.go('absen') }, { id: 'pdB', t: 'Kembali', f: () => PP.go('pendahuluan') }]); return; }
     root.innerHTML = frame(key, `<div class="pd-ap n${n}"><div class="pd-vis">${n === 1 ? sceneLadder() : sceneField()}</div>
       <div class="pd-side"><div class="pd-guide" aria-hidden="true"><span class="pd-g boy">${A.char({ sex: 'm', pose: 'explain', talk: true })}</span></div>${bubble('Didit', 'apSay')}</div>
       <div class="pd-q"><div class="pd-qtag">Apersepsi ${n}</div><p id="apQ">${esc(Q)}</p>${n === 2 ? `<div class="pd-ch" id="apCh"><button class="pd-cho" data-c="A"><b>A</b>Mengikuti pinggir lapangan.</button><button class="pd-cho" data-c="B"><b>B</b>Langsung melalui jalur diagonal.</button></div>` : ''}<div class="pd-resp" id="apResp" hidden></div>${audioBar()}</div></div>`);

@@ -21,6 +21,7 @@
   G.name = () => { try { return localStorage.getItem('pp_guru_name') || 'Guru'; } catch (e) { return 'Guru'; } };
   G.logout = () => { try { sessionStorage.removeItem(SK); } catch (e) { } emit(); };
   const on = nama => { try { sessionStorage.setItem(SK, PPCloud.room()); if (nama) localStorage.setItem('pp_guru_name', nama); } catch (e) { } emit(); };
+  G.grant = nama => on(nama || G.name());   // buka sesi guru tanpa PIN (dipakai bila karakter guru sudah dipilih)
   const digits = v => /^\d{4,6}$/.test(v);
   /* tampilkan kotak masuk/buat akun; done(true) bila berhasil */
   G.login = async function (done) {
