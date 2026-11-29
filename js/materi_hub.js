@@ -67,6 +67,7 @@
     }
   ];
 
+<<<<<<< HEAD
   /* ── Gaya halaman (disuntikkan sekali) ── */
   const CSS = `
   .mh-page{max-width:1040px!important;overflow-y:auto;overflow-x:hidden;min-height:0;padding-bottom:18px}
@@ -111,6 +112,9 @@
   @media (prefers-reduced-motion:reduce){.mh-card,.mh-hico{animation:none!important}}`;
 
   /* ── Progres per bab: bar kecil + persen ── */
+=======
+  /* ── Progress badge per bab ── */
+>>>>>>> 97e4dc37d8c19f35ff99584264372855c366e56e
   function progress(lessons) {
     if (!lessons || !lessons.length) return '';
     const S = window.PPStore;
@@ -118,6 +122,7 @@
     const done = lessons.filter(l => S.data.materiSeen && S.data.materiSeen[l]).length;
     if (!done) return '';
     const pct = Math.round(done / lessons.length * 100);
+<<<<<<< HEAD
     return `<span class="mh-pg" title="Progres bab"><i><b style="width:${pct}%"></b></i>✓ ${pct}%</span>`;
   }
 
@@ -133,10 +138,16 @@
       </span>
     </button>`;
 
+=======
+    return `<span class="mh-prog" style="background:rgba(255,255,255,.25);border-radius:20px;padding:2px 8px;font-size:11px;">✓ ${pct}%</span>`;
+  }
+
+>>>>>>> 97e4dc37d8c19f35ff99584264372855c366e56e
   PP.screens = PP.screens || {};
 
   PP.screens.materi_hub = function () {
     return {
+<<<<<<< HEAD
       html: `<style>${CSS}</style>
       <div class="wrap mh-page">
         <div class="mh-hero">
@@ -173,11 +184,83 @@
         </div>
 
         <div class="mh-by">Made by Didit Fakhrullah</div>
+=======
+      html: `<div class="wrap narrowish">
+        <!-- Header -->
+        <div class="panel fill pad lb" style="margin-bottom:8px;">
+          <h2 class="h-title" style="margin:0">📚 Materi Teorema Pythagoras</h2>
+          <p class="small" style="margin:4px 0 0;">Kelas VIII — SMP/MTs. Pilih bab yang ingin kamu pelajari.</p>
+        </div>
+
+        <!-- Grid bab materi -->
+        <div class="mh-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-bottom:12px;">
+          ${BAB.map(b => `
+          <button class="mh-card" data-mh="${b.route}" style="
+            background:${b.color};color:#fff;border:none;border-radius:14px;
+            padding:16px 12px 14px;text-align:left;cursor:pointer;
+            display:flex;flex-direction:column;gap:4px;
+            box-shadow:0 3px 10px rgba(0,0,0,.2);transition:transform .15s;
+            min-height:120px;">
+            <span style="font-size:28px;line-height:1;">${b.icon}</span>
+            <span style="font-size:10px;opacity:.8;font-weight:700;letter-spacing:.5px;">${b.label}</span>
+            <b style="font-size:13px;line-height:1.3;">${b.title}</b>
+            <span style="font-size:11px;opacity:.85;line-height:1.3;">${b.desc}</span>
+            <span class="mh-progwrap" data-lessons="${b.lessons.join(',')}" style="margin-top:auto;"></span>
+          </button>`).join('')}
+        </div>
+
+        <!-- Eksplorasi interaktif -->
+        <div class="panel pad" style="margin-bottom:10px;">
+          <h3 style="margin:0 0 8px;">🔍 Eksplorasi Interaktif</h3>
+          <p class="small" style="margin:0 0 10px;">Geser slider a dan b — lihat bagaimana segitiga dan luas persegi berubah secara otomatis.</p>
+          <div class="row" style="gap:8px;flex-wrap:wrap;">
+            <button class="btn green sm" data-mh="eksplorasiSlider">▶ Buka Eksplorasi Slider</button>
+            <button class="btn blue sm" data-mh="eksplorasi">🌐 Eksplorasi 3D & QR</button>
+          </div>
+        </div>
+
+        <!-- Kelompok belajar -->
+        <div class="panel pad" style="margin-bottom:10px;">
+          <h3 style="margin:0 0 10px;">👥 Panduan Per Kelompok</h3>
+          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;">
+            ${KELOMPOK.map(k => `
+            <button class="mh-card" data-mh="${k.route}" style="
+              background:${k.color};color:#fff;border:none;border-radius:12px;
+              padding:12px;text-align:left;cursor:pointer;
+              box-shadow:0 2px 8px rgba(0,0,0,.2);min-height:100px;">
+              <span style="font-size:22px;">${k.icon}</span>
+              <div style="font-size:10px;opacity:.8;font-weight:700;margin:4px 0 2px;">${k.label}</div>
+              <b style="font-size:12px;display:block;line-height:1.3;">${k.title}</b>
+              <span style="font-size:10px;opacity:.85;display:block;margin-top:4px;line-height:1.3;">${k.desc}</span>
+            </button>`).join('')}
+          </div>
+        </div>
+
+        <!-- Shortcut ke fitur lain -->
+        <div class="panel pad" style="margin-bottom:10px;">
+          <h3 style="margin:0 0 8px;">🎮 Latihan & Evaluasi</h3>
+          <div class="row" style="gap:8px;flex-wrap:wrap;">
+            <button class="btn purple sm" data-mh="kuis">📝 Kuis Interaktif</button>
+            <button class="btn gold sm" data-mh="games">🎯 Game & Tantangan</button>
+            <button class="btn sm" data-mh="jelajah">🗺 Jelajah Dunia</button>
+            <button class="btn sm" data-mh="lkpd">📋 LKPD Proyek</button>
+          </div>
+        </div>
+
+        <div style="text-align:right;color:var(--muted,#888);font-size:11px;padding-bottom:8px;">
+          Made by Didit Fakhrullah
+        </div>
+>>>>>>> 97e4dc37d8c19f35ff99584264372855c366e56e
       </div>`,
 
       mount(root) {
         /* Navigasi semua tombol kartu */
         root.querySelectorAll('[data-mh]').forEach(btn => {
+<<<<<<< HEAD
+=======
+          btn.addEventListener('mouseenter', () => btn.style.transform = 'translateY(-2px)');
+          btn.addEventListener('mouseleave', () => btn.style.transform = '');
+>>>>>>> 97e4dc37d8c19f35ff99584264372855c366e56e
           btn.addEventListener('click', () => {
             const r = btn.dataset.mh;
             if (r.startsWith('materi/')) {
@@ -188,7 +271,11 @@
           });
         });
 
+<<<<<<< HEAD
         /* Render progres per kartu */
+=======
+        /* Render badge progres per kartu */
+>>>>>>> 97e4dc37d8c19f35ff99584264372855c366e56e
         root.querySelectorAll('[data-lessons]').forEach(el => {
           const ls = el.dataset.lessons ? el.dataset.lessons.split(',').filter(Boolean) : [];
           el.innerHTML = progress(ls);

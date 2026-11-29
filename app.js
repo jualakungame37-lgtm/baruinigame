@@ -615,7 +615,11 @@
       ['integrasi', 'Integrasi Platform', 'Canva, AI Studio, Zeepquiz, Wordwall.', 'm_integrasi', 'c16'],
       ['offline', 'Mode Offline', 'Pasang & mainkan tanpa internet.', 'm_offline', 'c17'],
       ['lomba', 'Rekap dan Upload', 'Rekap, misi, toko, sertifikat.', 'lomba', 'c13'],
+<<<<<<< HEAD
       ['presentasi', 'Presentasi Kelas', 'Upload foto, video, dan dokumen.', 'lomba', 'c20'],
+=======
+      ['presentasi', 'Pusat Presentasi & LKPD', 'Foto/video, Detektif, & LKPD Proyek.', 'lomba', 'c20'],
+>>>>>>> 97e4dc37d8c19f35ff99584264372855c366e56e
       ['pengaturan', 'Pengaturan Akun', 'Ubah nama, kata sandi, kode guru.', 'pengaturan', 'c19']
     ];
     const visibleCards = cards;

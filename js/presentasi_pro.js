@@ -1,4 +1,5 @@
 /* =========================================================
+<<<<<<< HEAD
    PRESENTASI KELAS PRO v2
    Menggantikan layar "presentasi" dan PP.bukaSlideshow di index.html
    (dimuat lewat js/lomba.js).
@@ -17,6 +18,28 @@
    - Data ditarik real-time: upload siswa langsung muncul di layar guru.
    - Saat menayangkan: kartu biodata penyaji, timer hitung mundur per kelompok,
      panel penilaian (4 kriteria + catatan), rekap nilai di akhir.
+=======
+   PRESENTASI KELAS PRO
+   Menggantikan layar "presentasi" dan PP.bukaSlideshow yang ada di index.html
+   (dimuat paling akhir lewat js/lomba.js).
+
+   LAYAR (ringkas, semua langsung terlihat)
+   - Satu baris judul + tombol Mulai, satu baris tombol tambah, lalu kisi thumbnail.
+   - Seluruh panel BISA DIGULIR (scroll) ke bawah; judul + tombol Mulai tetap menempel di atas.
+   - Tambah foto sebanyak-banyaknya sekaligus (otomatis dikompres, tanpa batas 3 MB).
+   - Tambah banyak link sekaligus: YouTube, Google Drive, Google Slides/Docs/Sheets, MP4.
+   - Seret & lepas foto ke halaman. Edit judul/keterangan, hapus.
+   - Sinkron real-time memakai Firebase streaming (hemat data, tidak polling terus).
+
+   MODE PRESENTASI (layar penuh)
+   - Slide otomatis disusun: sampul, daftar penyaji, pembatas tiap penyaji,
+     slide materi, lalu penutup.
+   - Latar bergerak (gradasi + simbol matematika), tiap penyaji punya tema warna.
+   - Foto dibingkai, latar diburamkan dari foto itu sendiri, warna aksen
+     diambil dari warna dominan foto.
+   - Judul dirapikan (nama file seperti "WhatsApp Image 2026-..." jadi "Materi 3").
+   - Kontrol: panah/spasi, geser di layar sentuh, mode otomatis, layar penuh.
+>>>>>>> 97e4dc37d8c19f35ff99584264372855c366e56e
    ========================================================= */
 (function () {
   'use strict';
@@ -26,6 +49,7 @@
   const FB = window.PP_FIREBASE || {};
   const FB_URL = (FB.databaseURL || '').replace(/\/+$/, '');
   const FB_ROOT = FB.root || 'pythagoras';
+<<<<<<< HEAD
   const ROOT = FB_URL + '/' + FB_ROOT + '/';
   const P_ITEM = 'presentasi_kelas', P_CFG = 'presentasi_cfg', P_NILAI = 'presentasi_nilai';
   const MAKS_FILE_MB = 15;
@@ -36,28 +60,59 @@
       headers: { 'Content-Type': 'application/json' },
       body: val === undefined ? undefined : JSON.stringify(val),
       cache: 'no-store'
+=======
+  const FB_PATH = FB_URL + '/' + FB_ROOT + '/presentasi_kelas.json';
+  const BASE = FB_PATH.replace('.json', '');
+  const MAKS_FILE_MB = 15;
+
+  async function fbGet() {
+    const r = await fetch(FB_PATH, { cache: 'no-store' });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return await r.json();
+  }
+  async function fbKirim(metode, id, val) {
+    const r = await fetch(BASE + '/' + id + '.json', {
+      method: metode,
+      headers: { 'Content-Type': 'application/json' },
+      body: val === undefined ? undefined : JSON.stringify(val)
+>>>>>>> 97e4dc37d8c19f35ff99584264372855c366e56e
     });
     if (!r.ok) {
       let t = ''; try { t = await r.text(); } catch (e) { }
       throw new Error('HTTP ' + r.status + (t ? ': ' + t : ''));
     }
+<<<<<<< HEAD
     return metode === 'GET' ? await r.json() : true;
   }
   const uid = () => 'k' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
   function ramah(e) {
     const m = (e && e.message) || String(e);
     if (/HTTP (401|403)|Permission/i.test(m)) return 'ditolak aturan Firebase (Rules terbaru belum di-Publish)';
+=======
+    return true;
+  }
+  const uid = () => 'k' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+
+  function ramah(e) {
+    const m = (e && e.message) || String(e);
+    if (/HTTP (401|403)|Permission/i.test(m)) return 'ditolak aturan Firebase (pastikan Rules sudah di-Publish)';
+>>>>>>> 97e4dc37d8c19f35ff99584264372855c366e56e
     return m;
   }
 
   /* ---------- util ---------- */
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+<<<<<<< HEAD
   const pad = n => (n < 10 ? '0' + n : '' + n);
   function myName() { try { return PPStore.data.name || 'Siswa'; } catch (e) { return 'Siswa'; } }
   /* guru = login PIN milik game (PPGuru, js/guru.js). Cek avatar tidak dipakai karena bisa dipilih siapa saja. */
   function isGuru() {
     try { return !!(window.PPGuru && typeof PPGuru.isGuru === 'function' && PPGuru.isGuru()); } catch (e) { return false; }
   }
+=======
+  function myName() { try { return PPStore.data.name || 'Siswa'; } catch (e) { return 'Siswa'; } }
+  function isGuru() { try { return (PPStore.data.avatar || '').startsWith('guru'); } catch (e) { return false; } }
+>>>>>>> 97e4dc37d8c19f35ff99584264372855c366e56e
   function inisial(n) {
     const k = String(n || '?').trim().split(/\s+/).slice(0, 2).map(x => x.charAt(0)).join('');
     return (k || '?').toUpperCase();
@@ -65,6 +120,7 @@
   function tanggal(ts) {
     try { return new Date(ts || Date.now()).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) { return ''; }
   }
+<<<<<<< HEAD
   function jam(ts) {
     try { return new Date(ts || Date.now()).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; }
   }
@@ -155,6 +211,25 @@
   function simpanProfil(p) { try { localStorage.setItem(KEY_PROFIL, JSON.stringify(p)); } catch (e) { } }
 
   /* link -> info tampilan */
+=======
+
+  /* Nama file -> judul yang enak dibaca */
+  function judulRapi(nama, no) {
+    let n = String(nama || '').replace(/\.[a-z0-9]{2,4}$/i, '').replace(/_+/g, ' ').replace(/\s+/g, ' ').trim();
+    const generik = !n ||
+      /^[\d\s\-.:()]+$/.test(n) ||
+      /\d{4}-\d{2}-\d{2}/.test(n) ||
+      (/^(whatsapp|wa|img|dsc|dcim|pxl|screenshot|screen shot|image|photo|foto|vid|video|gambar)\b/i.test(n) && /\d/.test(n));
+    if (generik) return 'Materi ' + no;
+    n = n.charAt(0).toUpperCase() + n.slice(1);
+    return n.length > 90 ? n.slice(0, 88) + '…' : n;
+  }
+  function bersihNama(f) {
+    return String(f).replace(/\.[a-z0-9]{2,5}$/i, '').slice(0, 200) || 'Foto';
+  }
+
+  /* Link -> info tampilan */
+>>>>>>> 97e4dc37d8c19f35ff99584264372855c366e56e
   function parseLink(raw) {
     const url = String(raw || '').trim();
     if (!/^https?:\/\//i.test(url)) return null;
@@ -176,6 +251,7 @@
   }
   const IKON = { VIDEO: '🎬', SLIDE: '📑', DOKUMEN: '📄', TABEL: '📊' };
 
+<<<<<<< HEAD
   function judulRapi(nama, no) {
     let n = String(nama || '').replace(/\.[a-z0-9]{2,4}$/i, '').replace(/_+/g, ' ').replace(/\s+/g, ' ').trim();
     const generik = !n || /^[\d\s\-.:()]+$/.test(n) || /\d{4}-\d{2}-\d{2}/.test(n) ||
@@ -192,14 +268,29 @@
       const fr = new FileReader();
       fr.onload = function (e) { ok(e.target.result); };
       fr.onerror = function () { gagal(new Error('File tidak bisa dibaca')); };
+=======
+  /* Baca & kompres foto agar ringan di database */
+  function bacaFile(file) {
+    return new Promise((ok, gagal) => {
+      const fr = new FileReader();
+      fr.onload = e => ok(e.target.result);
+      fr.onerror = () => gagal(new Error('File tidak bisa dibaca'));
+>>>>>>> 97e4dc37d8c19f35ff99584264372855c366e56e
       fr.readAsDataURL(file);
     });
   }
   function kompresSekali(file, maks, mutu) {
+<<<<<<< HEAD
     return new Promise(function (ok, gagal) {
       const u = URL.createObjectURL(file);
       const im = new Image();
       im.onload = function () {
+=======
+    return new Promise((ok, gagal) => {
+      const u = URL.createObjectURL(file);
+      const im = new Image();
+      im.onload = () => {
+>>>>>>> 97e4dc37d8c19f35ff99584264372855c366e56e
         const s = Math.min(1, maks / Math.max(im.naturalWidth, im.naturalHeight));
         const c = document.createElement('canvas');
         c.width = Math.max(1, Math.round(im.naturalWidth * s));
@@ -210,7 +301,11 @@
         URL.revokeObjectURL(u);
         ok(c.toDataURL('image/jpeg', mutu));
       };
+<<<<<<< HEAD
       im.onerror = function () { URL.revokeObjectURL(u); gagal(new Error('Gambar tidak bisa dibaca (format tidak didukung browser)')); };
+=======
+      im.onerror = () => { URL.revokeObjectURL(u); gagal(new Error('Gambar tidak bisa dibaca (format tidak didukung browser)')); };
+>>>>>>> 97e4dc37d8c19f35ff99584264372855c366e56e
       im.src = u;
     });
   }
@@ -222,7 +317,11 @@
     return url;
   }
 
+<<<<<<< HEAD
   /* warna dominan foto */
+=======
+  /* Warna dominan foto (untuk aksen slide) */
+>>>>>>> 97e4dc37d8c19f35ff99584264372855c366e56e
   const cacheWarna = new Map();
   function rgb2hsl(r, g, b) {
     r /= 255; g /= 255; b /= 255;
@@ -240,9 +339,15 @@
   }
   function warnaDominan(src) {
     if (cacheWarna.has(src)) return cacheWarna.get(src);
+<<<<<<< HEAD
     const p = new Promise(function (res) {
       const im = new Image();
       im.onload = function () {
+=======
+    const p = new Promise(res => {
+      const im = new Image();
+      im.onload = () => {
+>>>>>>> 97e4dc37d8c19f35ff99584264372855c366e56e
         try {
           const c = document.createElement('canvas'); c.width = c.height = 24;
           const x = c.getContext('2d'); x.drawImage(im, 0, 0, 24, 24);
@@ -255,11 +360,19 @@
             r += d[i] * w; g += d[i + 1] * w; b += d[i + 2] * w; n += w;
           }
           const hsl = rgb2hsl(r / n, g / n, b / n);
+<<<<<<< HEAD
           if (hsl[1] < 0.12) return res(null);
           res('hsl(' + Math.round(hsl[0]) + ' ' + Math.round(Math.max(60, Math.min(92, hsl[1] * 100 + 25))) + '% 68%)');
         } catch (e) { res(null); }
       };
       im.onerror = function () { res(null); };
+=======
+          if (hsl[1] < 0.12) return res(null);   // foto hampir abu-abu: pakai warna tema
+          res('hsl(' + Math.round(hsl[0]) + ' ' + Math.round(Math.max(60, Math.min(92, hsl[1] * 100 + 25))) + '% 68%)');
+        } catch (e) { res(null); }
+      };
+      im.onerror = () => res(null);
+>>>>>>> 97e4dc37d8c19f35ff99584264372855c366e56e
       im.src = src;
     });
     cacheWarna.set(src, p);
@@ -267,6 +380,7 @@
   }
 
   /* ---------- sinkron real-time (streaming) + cadangan polling ---------- */
+<<<<<<< HEAD
   function mulaiSinkron(rel, onData, onError) {
     const URL_ = ROOT + rel + '.json';
     let data = {}, es = null, poll = null, mati = false;
@@ -301,6 +415,43 @@
       es.onerror = function () { if (es.readyState === 2) pakaiPolling(); };
     } catch (e) { pakaiPolling(); }
     return function () { mati = true; if (es) es.close(); if (poll) clearInterval(poll); };
+=======
+  function mulaiSinkron(onData, onError) {
+    let items = {}, es = null, poll = null, mati = false;
+    function terapkan(path, data) {
+      const seg = String(path || '/').split('/').filter(Boolean);
+      if (seg.length === 0) { items = (data && typeof data === 'object') ? data : {}; return; }
+      const id = seg[0];
+      if (seg.length === 1) { if (data === null) delete items[id]; else items[id] = data; return; }
+      if (!items[id] || typeof items[id] !== 'object') items[id] = {};
+      if (seg.length === 2) { if (data === null) delete items[id][seg[1]]; else items[id][seg[1]] = data; }
+    }
+    function pakaiPolling() {
+      if (poll || mati) return;
+      const tick = async () => {
+        try { items = (await fbGet()) || {}; onData(items); }
+        catch (e) { onError && onError(e); }
+      };
+      tick();
+      poll = setInterval(() => { if (!document.hidden) tick(); }, 8000);
+    }
+    try {
+      es = new EventSource(FB_PATH);
+      es.addEventListener('put', e => {
+        try { const d = JSON.parse(e.data); terapkan(d.path, d.data); onData(items); } catch (x) { }
+      });
+      es.addEventListener('patch', e => {
+        try {
+          const d = JSON.parse(e.data), b = (d.path && d.path !== '/') ? d.path : '';
+          Object.keys(d.data || {}).forEach(k => terapkan(b + '/' + k, d.data[k]));
+          onData(items);
+        } catch (x) { }
+      });
+      es.addEventListener('cancel', () => { es.close(); pakaiPolling(); });
+      es.onerror = () => { if (es.readyState === 2) pakaiPolling(); };
+    } catch (e) { pakaiPolling(); }
+    return () => { mati = true; if (es) es.close(); if (poll) clearInterval(poll); };
+>>>>>>> 97e4dc37d8c19f35ff99584264372855c366e56e
   }
 
   /* =========================================================
@@ -315,6 +466,7 @@
 .ppx-cnt{background:#ede9fe;color:#6d28d9;border-radius:99px;padding:2px 10px;font-size:12px;font-weight:800;white-space:nowrap}
 .ppx-go{background:linear-gradient(135deg,#7c3aed,#2563eb);color:#fff;border:0;border-radius:12px;padding:9px 16px;font-weight:800;font-size:14px;cursor:pointer;font-family:inherit}
 .ppx-go:disabled{opacity:.45;cursor:not-allowed}
+<<<<<<< HEAD
 .ppx-tabs{display:flex;gap:6px;margin:8px 0 4px}
 .ppx-tabs button{flex:1;border:2px solid #c4b5fd;background:#fff;color:#6d28d9;border-radius:10px;padding:7px;font-weight:800;font-size:13px;cursor:pointer;font-family:inherit}
 .ppx-tabs button.on{background:#7c3aed;border-color:#7c3aed;color:#fff}
@@ -323,6 +475,9 @@
 .ppx-chip{border:2px solid #ddd6fe;background:#faf5ff;color:#6d28d9;border-radius:10px;padding:7px 10px;font-weight:800;font-size:12.5px;cursor:pointer;font-family:inherit;white-space:nowrap}
 .ppx-nb{background:#ecfdf5;border:2px solid #6ee7b7;color:#065f46;border-radius:10px;padding:8px 12px;margin-bottom:8px;font-size:13px;font-weight:700}
 .ppx-bar{display:flex;gap:8px;margin:8px 0}
+=======
+.ppx-bar{display:flex;gap:8px;margin:10px 0}
+>>>>>>> 97e4dc37d8c19f35ff99584264372855c366e56e
 .ppx-btn{flex:1;background:#f5f3ff;border:2px dashed #a78bfa;color:#6d28d9;border-radius:12px;padding:9px 8px;font-weight:800;font-size:13px;cursor:pointer;font-family:inherit}
 .ppx-btn small{font-weight:600;opacity:.75}
 .ppx-btn:hover{background:#ede9fe}
@@ -358,6 +513,7 @@
 .ppx-act button{border:0;border-radius:7px;background:#f1f5f9;padding:3px 6px;font-size:12px;cursor:pointer}
 .ppx-act button[data-d]{background:#fee2e2}
 .ppx-modal{position:fixed;inset:0;z-index:99990;background:rgba(15,23,42,.6);display:flex;align-items:center;justify-content:center;padding:16px}
+<<<<<<< HEAD
 .ppx-box{background:#fff;border-radius:16px;padding:16px;width:min(440px,100%);max-height:92vh;overflow:auto;display:flex;flex-direction:column;gap:8px;color:#1e293b}
 .ppx-box h3{margin:0 0 2px;font-size:16px}
 .ppx-box p{margin:0;font-size:12.5px;color:#64748b}
@@ -397,6 +553,16 @@
 .ppx-ga .nl.k{color:#64748b;background:#f1f5f9}
 .ppx-ga button{border:0;border-radius:8px;padding:6px 12px;font-weight:800;font-size:12.5px;cursor:pointer;background:#7c3aed;color:#fff;font-family:inherit;margin-left:auto}
 .ppx-ga button:disabled{opacity:.4;cursor:not-allowed}
+=======
+.ppx-box{background:#fff;border-radius:16px;padding:16px;width:min(420px,100%);display:flex;flex-direction:column;gap:8px;color:#1e293b}
+.ppx-box h3{margin:0 0 2px;font-size:16px}
+.ppx-box input,.ppx-box textarea{width:100%;box-sizing:border-box;border:2px solid #e2e8f0;border-radius:8px;padding:8px 10px;font:inherit;font-size:14px}
+.ppx-box textarea{min-height:80px;resize:vertical}
+.ppx-box .r{display:flex;gap:8px;justify-content:flex-end}
+.ppx-box button{border:0;border-radius:8px;padding:8px 16px;font-weight:800;cursor:pointer;font-family:inherit}
+.ppx-box .ok{background:#7c3aed;color:#fff}
+.ppx-box .no{background:#e2e8f0;color:#334155}
+>>>>>>> 97e4dc37d8c19f35ff99584264372855c366e56e
 
 /* ===== mode presentasi ===== */
 .ppp{position:fixed;inset:0;z-index:99999;background:#050816;color:#fff;overflow:hidden;font-family:Nunito,'Segoe UI',system-ui,sans-serif;--acc:#c4b5fd}
@@ -413,6 +579,10 @@
 .ppp-sym{position:absolute;font-weight:800;color:#fff;opacity:.075;user-select:none;pointer-events:none;animation:pppDrift 22s ease-in-out infinite}
 .ppp-ct{position:relative;z-index:2;width:100%;max-width:1280px;height:100%;display:flex;align-items:center;justify-content:center;min-height:0}
 .ppp-a{opacity:0;animation:pppUp .7s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(.15s + var(--i,0) * .12s)}
+<<<<<<< HEAD
+=======
+
+>>>>>>> 97e4dc37d8c19f35ff99584264372855c366e56e
 .ppp-center{display:flex;flex-direction:column;align-items:center;text-align:center;gap:clamp(8px,1.8vh,18px);max-width:100%}
 .ppp-kicker{letter-spacing:.35em;font-size:clamp(11px,1.3vw,16px);font-weight:800;color:var(--acc);text-transform:uppercase}
 .ppp-big{margin:0;font-size:clamp(34px,8vw,104px);line-height:1.05;font-weight:900;background:linear-gradient(180deg,#fff,var(--acc));-webkit-background-clip:text;background-clip:text;color:transparent;text-wrap:balance;max-width:100%;overflow-wrap:anywhere;filter:drop-shadow(0 6px 24px rgba(0,0,0,.35))}
@@ -420,14 +590,18 @@
 .ppp-sub{margin:0;font-size:clamp(14px,2vw,26px);opacity:.88}
 .ppp-chips{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 .ppp-chips span{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:99px;padding:6px 16px;font-weight:800;font-size:clamp(12px,1.4vw,18px)}
+<<<<<<< HEAD
 .ppp-pills{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;max-width:min(900px,92vw)}
 .ppp-pills span{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);border-radius:99px;padding:6px 14px;font-weight:800;font-size:clamp(13px,1.6vw,20px)}
+=======
+>>>>>>> 97e4dc37d8c19f35ff99584264372855c366e56e
 .ppp-formula{font-size:clamp(18px,3vw,38px);font-weight:900;color:var(--acc);letter-spacing:.06em;text-shadow:0 0 28px var(--acc)}
 .ppp-emoji{font-size:clamp(50px,9vw,120px);animation:pppPop 1.2s ease both}
 .ppp-tri{width:clamp(110px,19vmin,210px);height:auto;overflow:visible}
 .ppp-tri .t1{fill:rgba(255,255,255,.07);stroke:url(#pppGr);stroke-width:4;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;animation:pppDraw 2.2s ease forwards .3s}
 .ppp-tri .t2{fill:none;stroke:var(--acc);stroke-width:3;stroke-dasharray:1;stroke-dashoffset:1;animation:pppDraw 1s ease forwards 1.7s}
 .ppp-tri text{fill:var(--acc);font:900 20px Nunito,sans-serif;opacity:0;animation:pppUp .6s 1.9s both}
+<<<<<<< HEAD
 .ppp-avbig{width:clamp(90px,17vmin,170px);height:clamp(90px,17vmin,170px);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:clamp(38px,8vmin,80px);font-weight:900;color:#0b1020;background:linear-gradient(135deg,var(--acc),#fff);box-shadow:0 0 0 10px rgba(255,255,255,.1),0 0 70px var(--acc)}
 .ppp-ag{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:16px;width:100%;max-height:68vh;overflow:auto;padding:4px}
 .ppp-card{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:20px;padding:16px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
@@ -436,6 +610,18 @@
 .ppp-av{width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900;color:#0b1020;background:linear-gradient(135deg,var(--acc),#fff);flex:none}
 .ppp-ths{display:flex;gap:6px;margin-top:4px}
 .ppp-ths img{width:56px;height:42px;object-fit:cover;border-radius:8px;border:2px solid rgba(255,255,255,.35)}
+=======
+
+.ppp-avbig{width:clamp(90px,17vmin,170px);height:clamp(90px,17vmin,170px);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:clamp(38px,8vmin,80px);font-weight:900;color:#0b1020;background:linear-gradient(135deg,var(--acc),#fff);box-shadow:0 0 0 10px rgba(255,255,255,.1),0 0 70px var(--acc)}
+.ppp-ag{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:16px;width:100%;max-height:68vh;overflow:auto;padding:4px}
+.ppp-card{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:20px;padding:16px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.ppp-card b{font-size:clamp(15px,1.8vw,22px)}
+.ppp-card span{opacity:.8;font-size:13px}
+.ppp-av{width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900;color:#0b1020;background:linear-gradient(135deg,var(--acc),#fff)}
+.ppp-ths{display:flex;gap:6px;margin-top:4px}
+.ppp-ths img{width:56px;height:42px;object-fit:cover;border-radius:8px;border:2px solid rgba(255,255,255,.35)}
+
+>>>>>>> 97e4dc37d8c19f35ff99584264372855c366e56e
 .ppp-mat{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:clamp(16px,3vw,48px);align-items:center;width:100%;height:100%;min-height:0}
 .ppp-mat.rev .ppp-fr{order:2}
 .ppp-fr{position:relative;height:100%;min-height:0;display:flex;align-items:center;justify-content:center}
@@ -448,6 +634,7 @@
 .ppp-bar{height:5px;width:72px;border-radius:9px;background:var(--acc)}
 .ppp-p{margin:0;font-size:clamp(14px,1.55vw,22px);line-height:1.5;opacity:.93;white-space:pre-wrap;overflow:auto;max-height:34vh}
 .ppp-who{display:flex;align-items:center;gap:12px;margin-top:4px}
+<<<<<<< HEAD
 .ppp-who .ppp-av{width:44px;height:44px;font-size:18px}
 .ppp-who b{display:block;font-size:clamp(14px,1.5vw,19px)}
 .ppp-who small{opacity:.75;font-size:clamp(11px,1.1vw,14px);display:block}
@@ -457,6 +644,14 @@
 .ppp-rkr b{flex:1;font-size:clamp(14px,1.8vw,22px)}
 .ppp-rkr .n{font-size:clamp(20px,2.6vw,34px);font-weight:900;color:var(--acc);min-width:64px;text-align:right}
 .ppp-top{position:absolute;top:0;left:0;right:0;z-index:10;display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 22px;background:linear-gradient(rgba(0,0,0,.6),transparent);transition:opacity .4s;flex-wrap:wrap}
+=======
+.ppp-who .ppp-av{width:44px;height:44px;font-size:18px;flex:none}
+.ppp-who b{display:block;font-size:clamp(14px,1.5vw,19px)}
+.ppp-who small{opacity:.7;font-size:clamp(11px,1.1vw,14px)}
+.ppp-link{color:var(--acc);font-weight:800}
+
+.ppp-top{position:absolute;top:0;left:0;right:0;z-index:10;display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 22px;background:linear-gradient(rgba(0,0,0,.6),transparent);transition:opacity .4s}
+>>>>>>> 97e4dc37d8c19f35ff99584264372855c366e56e
 .ppp.idle .ppp-top{opacity:0;pointer-events:none}
 .ppp-brand{font-weight:900;font-size:14px;opacity:.9;white-space:nowrap}
 .ppp-ctr{font-weight:800;font-size:13px;opacity:.8;white-space:nowrap}
@@ -464,15 +659,19 @@
 .ppp-b{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);color:#fff;border-radius:10px;padding:6px 11px;font-weight:800;font-size:13px;cursor:pointer;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font-family:inherit}
 .ppp-b:hover{background:rgba(255,255,255,.26)}
 .ppp-b.x{background:#ef4444;border-color:#ef4444}
+<<<<<<< HEAD
 .ppp-tmr{font-weight:900;font-size:15px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);border-radius:10px;padding:5px 11px;font-variant-numeric:tabular-nums;white-space:nowrap;color:#fff;cursor:pointer;font-family:inherit}
 .ppp-tmr.warn{background:#f59e0b;color:#111;border-color:#f59e0b}
 .ppp-tmr.habis{background:#ef4444;border-color:#ef4444;animation:pppBlink .8s steps(2) infinite}
 .ppp-habis{position:absolute;left:50%;top:76px;transform:translateX(-50%);z-index:30;background:#ef4444;color:#fff;font-weight:900;font-size:clamp(16px,2.4vw,28px);padding:12px 26px;border-radius:16px;box-shadow:0 10px 40px rgba(0,0,0,.5);animation:pppUp .5s both;white-space:nowrap}
 .ppp-toast{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);z-index:30;background:rgba(15,23,42,.92);border:1px solid rgba(255,255,255,.25);color:#fff;font-weight:800;padding:8px 18px;border-radius:12px;font-size:14px}
+=======
+>>>>>>> 97e4dc37d8c19f35ff99584264372855c366e56e
 .ppp-zone{position:absolute;top:72px;bottom:42px;width:9%;z-index:5;cursor:pointer}
 .ppp-zone.l{left:0}.ppp-zone.r{right:0}
 .ppp-prog{position:absolute;left:0;right:0;bottom:0;height:5px;background:rgba(255,255,255,.12);z-index:10}
 .ppp-prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),#60a5fa);transition:width .5s ease}
+<<<<<<< HEAD
 .ppp-nl{position:absolute;top:0;right:0;bottom:0;width:min(400px,100%);z-index:25;background:rgba(15,23,42,.96);border-left:1px solid rgba(255,255,255,.2);padding:calc(14px + env(safe-area-inset-top,0px)) 16px 18px;overflow:auto;display:flex;flex-direction:column;gap:10px}
 .ppp-nl[hidden]{display:none}
 .ppp-nl .h{display:flex;justify-content:space-between;align-items:center;font-size:17px}
@@ -486,6 +685,9 @@
 .ppp-nl textarea{width:100%;box-sizing:border-box;min-height:80px;border-radius:10px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:#fff;padding:8px 10px;font:inherit;font-size:14px;resize:vertical}
 .ppp-nl .sv{background:var(--acc);color:#0b1020;border:0;border-radius:10px;padding:10px;font-weight:900;font-size:15px;cursor:pointer}
 .ppp-nl .st{font-size:13px;font-weight:800;min-height:18px}
+=======
+
+>>>>>>> 97e4dc37d8c19f35ff99584264372855c366e56e
 @media (max-width:820px),(max-aspect-ratio:1/1){
   .ppp-mat{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1.6fr) minmax(0,1fr)}
   .ppp-mat.rev .ppp-fr{order:0}
@@ -502,6 +704,7 @@
 @keyframes pppZoom{from{transform:scale(1)}to{transform:scale(1.035)}}
 @keyframes pppDraw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 @keyframes pppPop{0%{transform:scale(.3) rotate(-20deg);opacity:0}60%{transform:scale(1.15) rotate(6deg);opacity:1}100%{transform:scale(1) rotate(0)}}
+<<<<<<< HEAD
 @keyframes pppBlink{50%{opacity:.55}}
 @media (prefers-reduced-motion:reduce){.ppp *{animation-duration:.01s!important;animation-delay:0s!important}}
 `;
@@ -509,6 +712,16 @@
     let st = document.getElementById('ppx-style');
     if (!st) { st = document.createElement('style'); st.id = 'ppx-style'; document.head.appendChild(st); }
     if (st.textContent !== CSS) st.textContent = CSS;
+=======
+@media (prefers-reduced-motion:reduce){.ppp *{animation-duration:.01s!important;animation-delay:0s!important}}
+`;
+  function pasangCSS() {
+    if (document.getElementById('ppx-style')) return;
+    const st = document.createElement('style');
+    st.id = 'ppx-style';
+    st.textContent = CSS;
+    document.head.appendChild(st);
+>>>>>>> 97e4dc37d8c19f35ff99584264372855c366e56e
   }
 
   /* =========================================================
@@ -537,6 +750,7 @@
     return h;
   }
 
+<<<<<<< HEAD
   function bip() {
     try {
       const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
@@ -566,6 +780,28 @@
       g.items.forEach(function (x) { no++; slides.push({ t: 'materi', id: x.id, it: x.it, no: no, g: g, gi: gi }); });
     });
     if (guru && grupArr.length > 1) slides.push({ t: 'rekap' });
+=======
+  function bukaPresentasi(sorted, mulaiIdx) {
+    if (!sorted || !sorted.length) { alert('Belum ada konten untuk dipresentasikan.'); return; }
+    pasangCSS();
+    const lama = document.getElementById('ppp'); if (lama) lama.remove();
+
+    // kelompokkan per penyaji (urutan kemunculan pertama)
+    const grup = new Map();
+    sorted.forEach(function (p) {
+      const u = (p[1].uploader || 'Siswa');
+      if (!grup.has(u)) grup.set(u, []);
+      grup.get(u).push({ id: p[0], it: p[1] });
+    });
+    const penyaji = Array.from(grup.keys());
+    const slides = [{ t: 'judul' }];
+    if (penyaji.length > 1) slides.push({ t: 'agenda' });
+    let no = 0;
+    penyaji.forEach(function (u, ui) {
+      if (penyaji.length > 1) slides.push({ t: 'bagian', u: u, ui: ui, n: grup.get(u).length });
+      grup.get(u).forEach(function (x) { no++; slides.push({ t: 'materi', id: x.id, it: x.it, no: no, u: u, ui: ui }); });
+    });
+>>>>>>> 97e4dc37d8c19f35ff99584264372855c366e56e
     slides.push({ t: 'penutup' });
     const totalMateri = no;
 
@@ -578,10 +814,16 @@
     }
 
     function buatSlide(s) {
+<<<<<<< HEAD
       const cfg = getCfg();
       const el = document.createElement('div');
       el.className = 'ppp-sl';
       const tm = TEMA[s.g ? (s.gi % 4) : 4];
+=======
+      const el = document.createElement('div');
+      el.className = 'ppp-sl';
+      const tm = TEMA[(s.t === 'materi' || s.t === 'bagian') ? (s.ui % 4) : 4];
+>>>>>>> 97e4dc37d8c19f35ff99584264372855c366e56e
       isiTema(el, tm);
       let h = '';
 
@@ -594,6 +836,7 @@
           '<div class="ppp-kicker ppp-a" style="--i:1">Pythagoras · Presentasi</div>' +
           '<h1 class="ppp-big ppp-a" style="--i:2">Presentasi Kelas</h1>' +
           '<p class="ppp-sub ppp-a" style="--i:3">' + esc(sub ? sub + ' · ' : '') + esc(tanggal(Date.now())) + '</p>' +
+<<<<<<< HEAD
           '<div class="ppp-chips ppp-a" style="--i:4"><span>👥 ' + grupArr.length + ' penyaji</span><span>🗂 ' + totalMateri + ' materi</span></div>' +
           '<div class="ppp-formula ppp-a" style="--i:5">a² + b² = c²</div></div></div>';
       } else if (s.t === 'agenda') {
@@ -626,11 +869,32 @@
             const n = nl[g.key];
             return '<div class="ppp-rkr ppp-a" style="--i:' + (i + 2) + '"><div class="ppp-av">' + esc(g.no != null ? g.no : inisial(g.nama)) + '</div><b>' + esc(g.nama) + '</b><span class="n">' + (n ? esc(n.total) : '—') + '</span></div>';
           }).join('') + '</div></div></div>';
+=======
+          '<div class="ppp-chips ppp-a" style="--i:4"><span>👥 ' + penyaji.length + ' penyaji</span><span>🗂 ' + totalMateri + ' materi</span></div>' +
+          '<div class="ppp-formula ppp-a" style="--i:5">a² + b² = c²</div></div></div>';
+      } else if (s.t === 'agenda') {
+        h = dekor() + '<div class="ppp-ct"><div class="ppp-center" style="width:100%"><div class="ppp-kicker ppp-a">Agenda</div><h2 class="ppp-h2 ppp-a" style="--i:1">Daftar Penyaji</h2><div class="ppp-ag">' +
+          penyaji.map(function (u, i) {
+            const arr = grup.get(u);
+            const th = arr.filter(function (x) { return x.it.type !== 'video'; }).slice(0, 3).map(function (x) { return '<img src="' + esc(x.it.url) + '" alt="">'; }).join('');
+            return '<div class="ppp-card ppp-a" style="--i:' + (i + 2) + ';--acc:' + TEMA[i % 4].acc + '"><div class="ppp-av">' + esc(inisial(u)) + '</div><b>' + esc(u) + '</b><span>' + arr.length + ' materi</span><div class="ppp-ths">' + th + '</div></div>';
+          }).join('') + '</div></div></div>';
+      } else if (s.t === 'bagian') {
+        h = dekor() + '<div class="ppp-ct"><div class="ppp-center">' +
+          '<div class="ppp-kicker ppp-a">Penyaji ' + (s.ui + 1) + ' dari ' + penyaji.length + '</div>' +
+          '<div class="ppp-avbig ppp-a" style="--i:1">' + esc(inisial(s.u)) + '</div>' +
+          '<h2 class="ppp-big ppp-a" style="--i:2">' + esc(s.u) + '</h2>' +
+          '<div class="ppp-chips ppp-a" style="--i:3"><span>🗂 ' + s.n + ' materi</span></div></div></div>';
+>>>>>>> 97e4dc37d8c19f35ff99584264372855c366e56e
       } else if (s.t === 'penutup') {
         h = dekor() + '<div class="ppp-ct"><div class="ppp-center"><div class="ppp-emoji">🎉</div>' +
           '<h1 class="ppp-big ppp-a" style="--i:1">Terima Kasih!</h1>' +
           '<p class="ppp-sub ppp-a" style="--i:2">Ada pertanyaan atau tanggapan?</p>' +
+<<<<<<< HEAD
           '<div class="ppp-chips ppp-a" style="--i:3"><span>👥 ' + grupArr.length + ' penyaji</span><span>🗂 ' + totalMateri + ' materi</span></div></div></div>';
+=======
+          '<div class="ppp-chips ppp-a" style="--i:3"><span>👥 ' + penyaji.length + ' penyaji</span><span>🗂 ' + totalMateri + ' materi</span></div></div></div>';
+>>>>>>> 97e4dc37d8c19f35ff99584264372855c366e56e
       } else {
         const it = s.it, foto = it.type !== 'video';
         const info = foto ? null : parseLink(it.url || '');
@@ -648,7 +912,10 @@
           media = '<div class="ppp-fr ppp-a"><a class="ppp-link" href="' + esc(it.url) + '" target="_blank" rel="noopener">🔗 Buka tautan</a></div>';
         }
         const label = foto ? 'FOTO' : (info ? info.label : 'LINK');
+<<<<<<< HEAD
         const siapa = [it.kelompok ? it.kelompok : '', tanggalJam(it.ts)].filter(Boolean).join(' · ');
+=======
+>>>>>>> 97e4dc37d8c19f35ff99584264372855c366e56e
         h = '<div class="ppp-bg"></div>' + latar +
           '<i class="ppp-orb" style="width:36vmax;height:36vmax;left:-10vmax;top:-12vmax;background:var(--g1)"></i>' +
           '<i class="ppp-orb" style="width:34vmax;height:34vmax;right:-10vmax;bottom:-12vmax;background:var(--g2);animation-delay:-5s"></i>' +
@@ -659,7 +926,11 @@
           '<h2 class="ppp-h ppp-a" style="--i:2">' + esc(judul) + '</h2>' +
           '<div class="ppp-bar ppp-a" style="--i:3"></div>' +
           (it.ket ? '<p class="ppp-p ppp-a" style="--i:4">' + esc(it.ket) + '</p>' : '') +
+<<<<<<< HEAD
           '<div class="ppp-who ppp-a" style="--i:5"><div class="ppp-av">' + esc(inisial(it.uploader || s.g.nama)) + '</div><div><b>' + esc(it.uploader || s.g.nama) + '</b><small>' + esc(siapa) + '</small></div></div>' +
+=======
+          '<div class="ppp-who ppp-a" style="--i:5"><div class="ppp-av">' + esc(inisial(s.u)) + '</div><div><b>' + esc(s.u) + '</b><small>' + esc(tanggal(it.ts)) + '</small></div></div>' +
+>>>>>>> 97e4dc37d8c19f35ff99584264372855c366e56e
           '</div></div></div>';
       }
       el.innerHTML = h;
@@ -671,6 +942,7 @@
     ov.className = 'ppp'; ov.id = 'ppp';
     ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', 'Presentasi kelas');
     ov.innerHTML = '<div class="ppp-stage"></div><div class="ppp-zone l"></div><div class="ppp-zone r"></div>' +
+<<<<<<< HEAD
       '<div class="ppp-top"><span class="ppp-brand">🎤 Presentasi Kelas</span><span class="ppp-ctr"></span>' +
       '<button class="ppp-tmr" data-a="timer" hidden title="Klik: jeda / lanjut (tambah 1 menit bila waktu habis)"></button>' +
       '<span class="ppp-sp"></span>' +
@@ -678,6 +950,12 @@
       '<button class="ppp-b" data-a="auto" title="Putar otomatis (P)">▶ Otomatis</button>' +
       '<button class="ppp-b" data-a="maju" title="Berikutnya">▶</button>' +
       (guru ? '<button class="ppp-b" data-a="nilai" title="Beri penilaian (N)">📝 Nilai</button>' : '') +
+=======
+      '<div class="ppp-top"><span class="ppp-brand">🎤 Presentasi Kelas</span><span class="ppp-ctr"></span><span class="ppp-sp"></span>' +
+      '<button class="ppp-b" data-a="awal" title="Ke awal">⏮</button><button class="ppp-b" data-a="mundur" title="Sebelumnya">◀</button>' +
+      '<button class="ppp-b" data-a="auto" title="Putar otomatis (P)">▶ Otomatis</button>' +
+      '<button class="ppp-b" data-a="maju" title="Berikutnya">▶</button>' +
+>>>>>>> 97e4dc37d8c19f35ff99584264372855c366e56e
       '<button class="ppp-b" data-a="penuh" title="Layar penuh (F)">⛶</button>' +
       '<button class="ppp-b x" data-a="tutup" title="Tutup (Esc)">✕</button></div>' +
       '<div class="ppp-prog"><i></i></div>';
@@ -685,6 +963,7 @@
     const ctr = ov.querySelector('.ppp-ctr');
     const fill = ov.querySelector('.ppp-prog i');
     const btnAuto = ov.querySelector('[data-a=auto]');
+<<<<<<< HEAD
     const tmr = ov.querySelector('.ppp-tmr');
     const nl = document.createElement('div');
     nl.className = 'ppp-nl'; nl.hidden = true;
@@ -787,13 +1066,23 @@
     }
 
     /* ---- navigasi ---- */
+=======
+
+    let aktif = null, idx = 0, otomatis = false, timerOto = null, idleT = null;
+
+>>>>>>> 97e4dc37d8c19f35ff99584264372855c366e56e
     function jadwalkan() {
       clearTimeout(timerOto);
       if (!otomatis) return;
       if (idx >= slides.length - 1) { otomatis = false; updAuto(); return; }
       const s = slides[idx];
+<<<<<<< HEAD
       if (s.t === 'materi' && s.it.type === 'video') return;
       const tunda = s.t === 'materi' ? getCfg().detik * 1000 : (s.t === 'judul' ? 5000 : 5500);
+=======
+      if (s.t === 'materi' && s.it.type === 'video') return;     // berhenti di video, lanjut manual
+      const tunda = s.t === 'materi' ? 9000 : (s.t === 'judul' ? 5000 : 4500);
+>>>>>>> 97e4dc37d8c19f35ff99584264372855c366e56e
       timerOto = setTimeout(function () { maju(1); }, tunda);
     }
     function updAuto() { btnAuto.textContent = otomatis ? '⏸ Jeda' : '▶ Otomatis'; }
@@ -810,8 +1099,11 @@
       ctr.textContent = (i + 1) + ' / ' + slides.length;
       fill.style.width = ((i + 1) / slides.length * 100) + '%';
       ov.style.setProperty('--acc', baru.style.getPropertyValue('--acc'));
+<<<<<<< HEAD
       aturTimer(s);
       if (!nl.hidden) { if (s.g) renderNilai(s.g); else nl.hidden = true; }
+=======
+>>>>>>> 97e4dc37d8c19f35ff99584264372855c366e56e
       if (s.t === 'materi' && s.it.type !== 'video') {
         warnaDominan(s.it.url).then(function (c) {
           if (c && aktif === baru) { baru.style.setProperty('--acc', c); ov.style.setProperty('--acc', c); }
@@ -822,12 +1114,20 @@
       jadwalkan();
     }
     function maju(n) { tampil(idx + n, n); }
+<<<<<<< HEAD
+=======
+
+>>>>>>> 97e4dc37d8c19f35ff99584264372855c366e56e
     function layarPenuh() {
       if (document.fullscreenElement) { if (document.exitFullscreen) document.exitFullscreen().catch(function () { }); }
       else if (ov.requestFullscreen) ov.requestFullscreen().catch(function () { });
     }
     function tutup() {
+<<<<<<< HEAD
       clearTimeout(timerOto); clearTimeout(idleT); clearInterval(tick);
+=======
+      clearTimeout(timerOto); clearTimeout(idleT);
+>>>>>>> 97e4dc37d8c19f35ff99584264372855c366e56e
       document.removeEventListener('keydown', onKey, true);
       if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(function () { });
       ov.remove();
@@ -835,6 +1135,7 @@
     function toggleOto() { otomatis = !otomatis; updAuto(); jadwalkan(); }
     function bangun() {
       ov.classList.remove('idle'); clearTimeout(idleT);
+<<<<<<< HEAD
       idleT = setTimeout(function () { if (nl.hidden) ov.classList.add('idle'); }, 3500);
     }
     function onKey(e) {
@@ -843,15 +1144,26 @@
         if (e.key === 'Escape') { nl.hidden = true; e.stopPropagation(); }
         return;
       }
+=======
+      idleT = setTimeout(function () { ov.classList.add('idle'); }, 3500);
+    }
+    function onKey(e) {
+>>>>>>> 97e4dc37d8c19f35ff99584264372855c366e56e
       const k = e.key; let dipakai = true;
       if (k === 'ArrowRight' || k === 'PageDown' || k === ' ') maju(1);
       else if (k === 'ArrowLeft' || k === 'PageUp') maju(-1);
       else if (k === 'Home') tampil(0, -1);
       else if (k === 'End') tampil(slides.length - 1, 1);
+<<<<<<< HEAD
       else if (k === 'Escape') { if (!nl.hidden) nl.hidden = true; else tutup(); }
       else if (k === 'f' || k === 'F') layarPenuh();
       else if (k === 'p' || k === 'P') toggleOto();
       else if (k === 'n' || k === 'N') bukaNilai();
+=======
+      else if (k === 'Escape') tutup();
+      else if (k === 'f' || k === 'F') layarPenuh();
+      else if (k === 'p' || k === 'P') toggleOto();
+>>>>>>> 97e4dc37d8c19f35ff99584264372855c366e56e
       else dipakai = false;
       if (dipakai) { e.preventDefault(); e.stopPropagation(); }
       if (ov.isConnected) bangun();
@@ -864,7 +1176,10 @@
         if (a === 'maju') maju(1); else if (a === 'mundur') maju(-1);
         else if (a === 'awal') tampil(0, -1); else if (a === 'auto') toggleOto();
         else if (a === 'penuh') layarPenuh(); else if (a === 'tutup') tutup();
+<<<<<<< HEAD
         else if (a === 'nilai') bukaNilai(); else if (a === 'timer') klikTimer();
+=======
+>>>>>>> 97e4dc37d8c19f35ff99584264372855c366e56e
         return;
       }
       if (e.target.closest('.ppp-zone.l')) maju(-1);
@@ -874,7 +1189,10 @@
     let tx = 0, ty = 0;
     ov.addEventListener('touchstart', function (e) { tx = e.touches[0].clientX; ty = e.touches[0].clientY; bangun(); }, { passive: true });
     ov.addEventListener('touchend', function (e) {
+<<<<<<< HEAD
       if (e.target.closest && e.target.closest('.ppp-nl')) return;
+=======
+>>>>>>> 97e4dc37d8c19f35ff99584264372855c366e56e
       const dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty;
       if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) maju(dx < 0 ? 1 : -1);
     }, { passive: true });
@@ -894,13 +1212,20 @@
   }
 
   /* =========================================================
+<<<<<<< HEAD
      LAYAR "PRESENTASI KELAS"
      ========================================================= */
   const layarPresentasi = function () {
+=======
+     LAYAR "PRESENTASI KELAS" (ringkas)
+     ========================================================= */
+  PP.screens.presentasi = function () {
+>>>>>>> 97e4dc37d8c19f35ff99584264372855c366e56e
     const inst = {
       html:
         '<div class="ppx-wrap" id="ppxWrap">' +
         '<div class="ppx-top"><div class="ppx-ttl"><b>🎤 Presentasi Kelas</b><span class="ppx-cnt" id="ppxCnt">Memuat…</span></div>' +
+<<<<<<< HEAD
         '<button class="ppx-go" id="ppxGo" type="button" disabled>▶ Tayangkan</button></div>' +
         '<div class="ppx-tabs" id="ppxTabs" hidden><button type="button" data-tab="materi" class="on">📚 Materi</button><button type="button" data-tab="guru">👩‍🏫 Panel Guru</button></div>' +
 
@@ -909,16 +1234,24 @@
         '<button class="ppx-chip" id="ppxProf" type="button">👤 Profil</button>' +
         '<button class="ppx-chip" id="ppxGuruBtn" type="button" hidden>🔑 Masuk Guru</button></div>' +
         '<div class="ppx-nb" id="ppxNb" hidden></div>' +
+=======
+        '<button class="ppx-go" id="ppxGo" type="button" disabled>▶ Mulai Presentasi</button></div>' +
+>>>>>>> 97e4dc37d8c19f35ff99584264372855c366e56e
         '<div class="ppx-bar"><button class="ppx-btn" id="ppxFotoBtn" type="button">📷 Tambah Foto <small>(boleh banyak)</small></button>' +
         '<button class="ppx-btn" id="ppxVidBtn" type="button">🎬 Video / Slide / Link</button></div>' +
         '<input type="file" id="ppxFile" accept="image/*" multiple hidden>' +
         '<div class="ppx-vid" id="ppxVid" hidden>' +
         '<textarea id="ppxVidUrl" placeholder="Tempel link: YouTube, Google Drive, Google Slides/Docs/Sheets, atau MP4.&#10;Banyak link? Satu baris satu link. Judul opsional: link | judul"></textarea>' +
+<<<<<<< HEAD
         '<div class="r"><small>Tip: link Google Slides harus dibagikan "Siapa saja yang memiliki link".</small><button class="ok" id="ppxVidAdd" type="button">➕ Tambahkan</button><button class="no" id="ppxVidClose" type="button">Tutup</button></div></div>' +
+=======
+        '<div class="r"><small>Tip: link Google Slides harus dibagikan \"Siapa saja yang memiliki link\".</small><button class="ok" id="ppxVidAdd" type="button">➕ Tambahkan</button><button class="no" id="ppxVidClose" type="button">Tutup</button></div></div>' +
+>>>>>>> 97e4dc37d8c19f35ff99584264372855c366e56e
         '<div class="ppx-prog" id="ppxProg" hidden><b id="ppxProgLbl">Memproses…</b><div><i id="ppxProgFill"></i></div></div>' +
         '<div class="ppx-msg" id="ppxMsg" hidden></div>' +
         '<div class="ppx-grid" id="ppxGrid"></div>' +
         '<div class="ppx-empty" id="ppxEmpty" hidden><div>📭</div><b>Belum ada materi</b><br>Tambah foto atau link video untuk mulai.</div>' +
+<<<<<<< HEAD
         '</div>' +
 
         '<div id="ppxV2" hidden>' +
@@ -934,16 +1267,24 @@
         '<div class="row"><button type="button" id="gBuat">Buat Kelompok 1–N</button><button class="pr" type="button" id="gSimpan">💾 Simpan pengaturan</button></div></details>' +
         '<div id="ppxGRows"></div>' +
         '</div>' +
+=======
+>>>>>>> 97e4dc37d8c19f35ff99584264372855c366e56e
         '</div>',
 
       mount: function (root) {
         pasangCSS();
         const q = function (s) { return root.querySelector(s); };
+<<<<<<< HEAD
         const guru = isGuru();
         const grid = q('#ppxGrid'), empty = q('#ppxEmpty'), cnt = q('#ppxCnt'), goBtn = q('#ppxGo');
         const msg = q('#ppxMsg'), prog = q('#ppxProg'), progLbl = q('#ppxProgLbl'), progFill = q('#ppxProgFill');
         const fileIn = q('#ppxFile'), vidBox = q('#ppxVid'), vidUrl = q('#ppxVidUrl');
         const sel = q('#ppxSel'), nb = q('#ppxNb');
+=======
+        const grid = q('#ppxGrid'), empty = q('#ppxEmpty'), cnt = q('#ppxCnt'), goBtn = q('#ppxGo');
+        const msg = q('#ppxMsg'), prog = q('#ppxProg'), progLbl = q('#ppxProgLbl'), progFill = q('#ppxProgFill');
+        const fileIn = q('#ppxFile'), vidBox = q('#ppxVid'), vidUrl = q('#ppxVidUrl');
+>>>>>>> 97e4dc37d8c19f35ff99584264372855c366e56e
 
         if (!FB_URL) {
           grid.innerHTML = '<div class="ppx-empty">⚠️ Firebase belum dikonfigurasi.</div>';
@@ -951,17 +1292,23 @@
           return;
         }
 
+<<<<<<< HEAD
         let items = {}, cfgRaw = {}, cfg = cfgDefault({}), nilai = {};
         let sorted = [], tampilList = [], filter = '', msgT = null, dirty = false, selSig = '', sudahBuka = false, tertunda = false;
         const kartu = new Map(), modals = new Set();
         const barisCache = new Map();
         const ctx = { cfg: function () { return cfgRaw; }, nilai: function () { return nilai; }, catat: function (k, v) { nilai[k] = v; } };
+=======
+        let items = {}, sorted = [], msgT = null;
+        const kartu = new Map();
+>>>>>>> 97e4dc37d8c19f35ff99584264372855c366e56e
 
         function info(teks, jenis) {
           msg.textContent = teks; msg.className = 'ppx-msg' + (jenis ? ' ' + jenis : ''); msg.hidden = false;
           clearTimeout(msgT);
           if (jenis !== 'err') msgT = setTimeout(function () { msg.hidden = true; }, 6000);
         }
+<<<<<<< HEAD
         const boleh = function (it) { return guru || it.uploader === myName(); };
         function milikSaya(it) {
           if (it.uploader === myName()) return true;
@@ -983,19 +1330,33 @@
         function tutupModal(m) { m.remove(); modals.delete(m); }
 
         /* ---------- kartu materi ---------- */
+=======
+        const boleh = function (it) { return it.uploader === myName() || isGuru(); };
+
+>>>>>>> 97e4dc37d8c19f35ff99584264372855c366e56e
         function buatKartu(id) {
           const el = document.createElement('div');
           el.className = 'ppx-card'; el.dataset.id = id;
           el.innerHTML = '<div class="ppx-th"></div><span class="ppx-no"></span><span class="ppx-bd"></span>' +
+<<<<<<< HEAD
             '<div class="ppx-meta"><b class="ppx-nm"></b><small class="ppx-up"></small><small class="ppx-jm"></small></div><div class="ppx-act"></div>';
+=======
+            '<div class="ppx-meta"><b class="ppx-nm"></b><small class="ppx-up"></small></div><div class="ppx-act"></div>';
+>>>>>>> 97e4dc37d8c19f35ff99584264372855c366e56e
           return el;
         }
         function isiKartu(el, it, no) {
           el.querySelector('.ppx-no').textContent = no;
           el.querySelector('.ppx-nm').textContent = it.name || 'Tanpa judul';
+<<<<<<< HEAD
           el.querySelector('.ppx-up').textContent = '👤 ' + (it.uploader || '?') + (it.kelompok ? ' · ' + it.kelompok : '');
           el.querySelector('.ppx-jm').textContent = '🕒 ' + jam(it.ts);
           const th = el.querySelector('.ppx-th'), bd = el.querySelector('.ppx-bd');
+=======
+          el.querySelector('.ppx-up').textContent = '👤 ' + (it.uploader || '?');
+          const th = el.querySelector('.ppx-th');
+          const bd = el.querySelector('.ppx-bd');
+>>>>>>> 97e4dc37d8c19f35ff99584264372855c366e56e
           if (th.dataset.url !== it.url) {
             th.dataset.url = it.url; th.innerHTML = '';
             const lk = it.type === 'video' ? parseLink(it.url || '') : null;
@@ -1012,6 +1373,7 @@
             ? '<button data-e title="Edit" type="button">✏️</button><button data-d title="Hapus" type="button">🗑</button>' : '';
         }
 
+<<<<<<< HEAD
         function isiSelect() {
           const grup = kelompokkan(sorted);
           const sig = JSON.stringify(grup.map(function (g) { return [g.key, g.items.length]; })) + (guru ? 'g' : 's');
@@ -1035,10 +1397,13 @@
           nb.textContent = '⭐ Nilai presentasi kamu: ' + n.total + (n.catatan ? ' — Catatan guru: ' + n.catatan : '');
         }
 
+=======
+>>>>>>> 97e4dc37d8c19f35ff99584264372855c366e56e
         function render() {
           sorted = Object.entries(items)
             .filter(function (p) { return p[1] && typeof p[1] === 'object' && p[1].url; })
             .sort(function (a, b) { return (a[1].order || a[1].ts || 0) - (b[1].order || b[1].ts || 0); });
+<<<<<<< HEAD
           isiSelect();
           tampilList = sorted.filter(function (p) {
             if (!filter) return true;
@@ -1052,11 +1417,20 @@
           const ada = new Set(tampilList.map(function (p) { return p[0]; }));
           kartu.forEach(function (el, id) { if (!ada.has(id)) { el.remove(); kartu.delete(id); } });
           tampilList.forEach(function (p, i) {
+=======
+          cnt.textContent = sorted.length + ' materi';
+          goBtn.disabled = !sorted.length;
+          empty.hidden = sorted.length > 0;
+          const ada = new Set(sorted.map(function (p) { return p[0]; }));
+          kartu.forEach(function (el, id) { if (!ada.has(id)) { el.remove(); kartu.delete(id); } });
+          sorted.forEach(function (p, i) {
+>>>>>>> 97e4dc37d8c19f35ff99584264372855c366e56e
             let el = kartu.get(p[0]);
             if (!el) { el = buatKartu(p[0]); kartu.set(p[0], el); }
             isiKartu(el, p[1], i + 1);
             if (grid.children[i] !== el) grid.insertBefore(el, grid.children[i] || null);
           });
+<<<<<<< HEAD
           nilaiBanner();
           if (guru) renderGuru();
         }
@@ -1101,10 +1475,16 @@
           bukaProfil(lanjut);
         }
 
+=======
+        }
+
+        /* edit */
+>>>>>>> 97e4dc37d8c19f35ff99584264372855c366e56e
         function bukaEdit(id) {
           const it = items[id]; if (!it) return;
           const m = document.createElement('div');
           m.className = 'ppx-modal';
+<<<<<<< HEAD
           m.innerHTML = '<div class="ppx-box"><h3>✏️ Edit materi</h3>' +
             '<label>Judul<input id="edN" maxlength="200"></label>' +
             '<label>Keterangan (tampil di slide)<textarea id="edK" maxlength="1000"></textarea></label>' +
@@ -1127,6 +1507,19 @@
             } catch (e) { info('Gagal menyimpan: ' + ramah(e), 'err'); }
             tutupModal(m);
           };
+=======
+          m.innerHTML = '<div class="ppx-box"><h3>✏️ Edit materi</h3><input id="ppxEn" maxlength="200" placeholder="Judul"><textarea id="ppxEk" maxlength="1000" placeholder="Keterangan (tampil di slide)"></textarea><div class="r"><button class="no" type="button">Batal</button><button class="ok" type="button">💾 Simpan</button></div></div>';
+          document.body.appendChild(m);
+          const n = m.querySelector('#ppxEn'), k = m.querySelector('#ppxEk');
+          n.value = it.name || ''; k.value = it.ket || '';
+          m.addEventListener('click', function (e) { if (e.target === m) m.remove(); });
+          m.querySelector('.no').onclick = function () { m.remove(); };
+          m.querySelector('.ok').onclick = async function () {
+            try { await fbKirim('PATCH', id, { name: n.value.trim() || 'Tanpa judul', ket: k.value.trim() }); m.remove(); info('Perubahan tersimpan.', 'ok'); }
+            catch (e) { info('Gagal menyimpan: ' + ramah(e), 'err'); m.remove(); }
+          };
+          n.focus();
+>>>>>>> 97e4dc37d8c19f35ff99584264372855c366e56e
         }
 
         grid.addEventListener('click', async function (e) {
@@ -1136,6 +1529,7 @@
           if (e.target.closest('[data-d]')) {
             const it = items[id];
             if (!confirm('Hapus "' + ((it && it.name) || 'materi ini') + '"?')) return;
+<<<<<<< HEAD
             try { await fbReq('DELETE', P_ITEM + '/' + id); } catch (x) { info('Gagal menghapus: ' + ramah(x), 'err'); }
             return;
           }
@@ -1153,6 +1547,17 @@
         }
 
         /* ---------- unggah ---------- */
+=======
+            try { await fbKirim('DELETE', id); } catch (x) { info('Gagal menghapus: ' + ramah(x), 'err'); }
+            return;
+          }
+          const i = sorted.findIndex(function (p) { return p[0] === id; });
+          if (i >= 0) bukaPresentasi(sorted, i);
+        });
+        goBtn.onclick = function () { bukaPresentasi(sorted); };
+
+        /* tambah foto (banyak) */
+>>>>>>> 97e4dc37d8c19f35ff99584264372855c366e56e
         function tampilProg(ya) { prog.hidden = !ya; if (!ya) progFill.style.width = '0%'; }
         async function tambahFoto(files) {
           const daftar = Array.from(files).filter(function (f) {
@@ -1170,11 +1575,19 @@
             try {
               const url = await kompres(f);
               const id = uid();
+<<<<<<< HEAD
               await fbReq('PUT', P_ITEM + '/' + id, Object.assign({
                 id: id, type: 'foto', name: bersihNama(f.name), ket: '',
                 mime: url.indexOf('data:image/gif') === 0 ? 'image/gif' : 'image/jpeg',
                 ts: Date.now(), order: Date.now() + i, url: url
               }, dasarItem()));
+=======
+              await fbKirim('PUT', id, {
+                id: id, type: 'foto', name: bersihNama(f.name), ket: '',
+                mime: url.indexOf('data:image/gif') === 0 ? 'image/gif' : 'image/jpeg',
+                uploader: myName().slice(0, 60), ts: Date.now(), order: Date.now() + i, url: url
+              });
+>>>>>>> 97e4dc37d8c19f35ff99584264372855c366e56e
               ok++;
             } catch (e) { gagal.push(f.name + ' (' + ramah(e) + ')'); }
           }
@@ -1183,6 +1596,11 @@
           if (gagal.length) info(ok + ' foto tersimpan. Gagal: ' + gagal.join('; '), 'err');
           else info('✅ ' + ok + ' foto tersimpan.', 'ok');
         }
+<<<<<<< HEAD
+=======
+
+        /* tambah link (banyak) */
+>>>>>>> 97e4dc37d8c19f35ff99584264372855c366e56e
         async function tambahLink() {
           const baris = vidUrl.value.split('\n').map(function (s) { return s.trim(); }).filter(Boolean);
           if (!baris.length) { info('Tempel minimal satu link.'); return; }
@@ -1195,15 +1613,25 @@
             if (!inf) { gagal.push(link.slice(0, 40) + ' (link tidak dikenali)'); continue; }
             try {
               const id = uid();
+<<<<<<< HEAD
               await fbReq('PUT', P_ITEM + '/' + id, Object.assign({
                 id: id, type: 'video',
                 name: (judul || (inf.label.charAt(0) + inf.label.slice(1).toLowerCase() + ' ' + tanggal(Date.now()))).slice(0, 200),
                 ket: '', mime: 'video/embed', ts: Date.now(), order: Date.now() + i, url: link
               }, dasarItem()));
+=======
+              await fbKirim('PUT', id, {
+                id: id, type: 'video',
+                name: (judul || (inf.label.charAt(0) + inf.label.slice(1).toLowerCase() + ' ' + tanggal(Date.now()))).slice(0, 200),
+                ket: '', mime: 'video/embed', uploader: myName().slice(0, 60),
+                ts: Date.now(), order: Date.now() + i, url: link
+              });
+>>>>>>> 97e4dc37d8c19f35ff99584264372855c366e56e
               ok++;
             } catch (e) { gagal.push(link.slice(0, 40) + ' (' + ramah(e) + ')'); }
           }
           tombol.disabled = false;
+<<<<<<< HEAD
           if (gagal.length) info(ok + ' link ditambahkan. Gagal: ' + gagal.join('; '), 'err');
           else { info('✅ ' + ok + ' link ditambahkan.', 'ok'); vidBox.hidden = true; vidUrl.value = ''; }
         }
@@ -1217,11 +1645,26 @@
         q('#ppxVidClose').onclick = function () { vidBox.hidden = true; };
         q('#ppxVidAdd').onclick = function () { pastikanProfil(tambahLink); };
 
+=======
+          if (ok) { vidUrl.value = gagal.length ? '' : ''; }
+          if (gagal.length) info(ok + ' link ditambahkan. Gagal: ' + gagal.join('; '), 'err');
+          else { info('✅ ' + ok + ' link ditambahkan.', 'ok'); vidBox.hidden = true; }
+        }
+
+        q('#ppxFotoBtn').onclick = function () { fileIn.click(); };
+        fileIn.addEventListener('change', function () { if (fileIn.files.length) tambahFoto(fileIn.files); fileIn.value = ''; });
+        q('#ppxVidBtn').onclick = function () { vidBox.hidden = !vidBox.hidden; if (!vidBox.hidden) vidUrl.focus(); };
+        q('#ppxVidClose').onclick = function () { vidBox.hidden = true; };
+        q('#ppxVidAdd').onclick = tambahLink;
+
+        /* seret & lepas */
+>>>>>>> 97e4dc37d8c19f35ff99584264372855c366e56e
         const wrap = q('#ppxWrap');
         wrap.addEventListener('dragover', function (e) { e.preventDefault(); wrap.classList.add('ppx-drag'); });
         wrap.addEventListener('dragleave', function (e) { if (e.target === wrap) wrap.classList.remove('ppx-drag'); });
         wrap.addEventListener('drop', function (e) {
           e.preventDefault(); wrap.classList.remove('ppx-drag');
+<<<<<<< HEAD
           const f = e.dataTransfer ? Array.from(e.dataTransfer.files) : [];
           if (f.length) pastikanProfil(function () { tambahFoto(f); });
         });
@@ -1368,6 +1811,16 @@
           clearTimeout(msgT);
           modals.forEach(function (m) { m.remove(); }); modals.clear();
         };
+=======
+          if (e.dataTransfer && e.dataTransfer.files.length) tambahFoto(e.dataTransfer.files);
+        });
+
+        /* sinkron real-time */
+        inst.stop = mulaiSinkron(function (d) { items = d || {}; render(); }, function (e) {
+          cnt.textContent = '—';
+          info('Gagal memuat: ' + ramah(e), 'err');
+        });
+>>>>>>> 97e4dc37d8c19f35ff99584264372855c366e56e
         root.addEventListener('pp-unmount', function () { if (inst.stop) { inst.stop(); inst.stop = null; } });
       },
 
@@ -1376,6 +1829,7 @@
     return inst;
   };
 
+<<<<<<< HEAD
   /* Dibuka dari menu js/presentasi_hub.js lewat #presentasi_kelas. Nama 'presentasi' hanya diambil
      bila menu hub belum ada, jadi urutan muat skrip tidak jadi masalah. */
   layarPresentasi.__pro = true;
@@ -1383,4 +1837,7 @@
   if (!PP.screens.presentasi || !PP.screens.presentasi.__hub) PP.screens.presentasi = layarPresentasi;
 
   PP.bukaSlideshow = function (sorted, i) { bukaPresentasi(sorted, i, {}); };
+=======
+  PP.bukaSlideshow = bukaPresentasi;
+>>>>>>> 97e4dc37d8c19f35ff99584264372855c366e56e
 })();

@@ -10,7 +10,11 @@
    - Pesan {type:'CACHE_ALL', urls:[...]} dari halaman = unduh semua aset untuk offline.
    Naikkan VERSION setiap kali kode/aset berubah agar cache lama diganti.
    ========================================================= */
+<<<<<<< HEAD
 const VERSION = 'pp-v43';
+=======
+const VERSION = 'pp-v37';
+>>>>>>> 97e4dc37d8c19f35ff99584264372855c366e56e
 const CORE = CORE_LIST();
 function CORE_LIST() {
   return ['./', 'index.html', 'css/style.css', 'manifest.webmanifest', 'offline.html', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];

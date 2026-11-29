@@ -10,7 +10,11 @@
    - Pesan {type:'CACHE_ALL', urls:[...]} dari halaman = unduh semua aset untuk offline.
    Naikkan VERSION setiap kali kode/aset berubah agar cache lama diganti.
    ========================================================= */
+<<<<<<< HEAD
 const VERSION = 'pp-v43';
+=======
+const VERSION = 'pp-v37';
+>>>>>>> 97e4dc37d8c19f35ff99584264372855c366e56e
 const CORE = CORE_LIST();
 function CORE_LIST() {
   return ['./', 'index.html', 'css/style.css', 'manifest.webmanifest', 'offline.html', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
@@ -39,10 +43,14 @@ self.addEventListener('fetch', e => {
     if (isFont(u)) e.respondWith((async () => { const c = await caches.open(VERSION), h = await c.match(req); const f = fetch(req).then(r => { if (r.ok || r.type === 'opaque') c.put(req, r.clone()); return r; }).catch(() => h); return h || f; })());
     return;                                                              // Firebase dll: langsung jaringan
   }
+<<<<<<< HEAD
   /* Hanya navigasi ke halaman utama (/ atau /index.html) yang memakai pola "jaringan dulu + simpan index.html".
      Iframe (lkpd-detektif.html) dan unduhan (PDF kartu) lewat jalur "cache dulu" di bawah,
      supaya index.html yang tersimpan tidak tertimpa dan keduanya tetap terbuka saat offline. */
   if (req.mode === 'navigate' && req.destination !== 'iframe' && /(^|\/)(index\.html)?$/.test(u.pathname)) {
+=======
+  if (req.mode === 'navigate') {
+>>>>>>> 97e4dc37d8c19f35ff99584264372855c366e56e
     e.respondWith((async () => { try { const r = await fetch(req); const c = await caches.open(VERSION); c.put('index.html', r.clone()).catch(() => { }); return r; } catch (x) { const c = await caches.open(VERSION); return (await c.match('index.html')) || (await c.match('./')) || (await c.match('offline.html')); } })());
     return;
   }
