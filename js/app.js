@@ -127,6 +127,8 @@
     return i < 0 ? { name: h || 'splash', arg: '' } : { name: h.slice(0, i), arg: h.slice(i + 1) };
   }
   PP.go = function (route) {
+    // penjaga keluar halaman (mis. puzzle belum selesai): fungsi mengembalikan false untuk menahan perpindahan
+    if (typeof PP.leaveGuard === 'function') { let ok = true; try { ok = PP.leaveGuard(route) !== false; } catch (e) { ok = true; } if (!ok) return; }
     A.sfx('page'); lastNav = performance.now();       // satu suara perpindahan, di mana pun dipicunya
     if (location.hash === '#' + route) render(); else location.hash = route;
   };
@@ -618,7 +620,9 @@
       ['presentasi', 'Presentasi Kelas', 'Upload foto, video, dan dokumen.', 'lomba', 'c20'],
       ['pengaturan', 'Pengaturan Akun', 'Ubah nama, kata sandi, kode guru.', 'pengaturan', 'c19']
     ];
-    const visibleCards = cards;
+    // LKPD Proyek disembunyikan dari menu utama (bukan dihapus): rute #lkpd tetap hidup dan dibuka lewat Presentasi Kelas.
+    const HIDDEN_CARDS = ['lkpd'];
+    const visibleCards = cards.filter(c => HIDDEN_CARDS.indexOf(c[0]) < 0);
     const next = S.nextMission(), n = S.doneCount();
     const msg = n === 0 ? 'Pilih menu. Untuk memulai, buka Peta Petualangan.' : n === 6 ? 'Hebat! Semua pos selesai. Cek hasilmu di Program Penilaian.' : 'Kamu sudah menyelesaikan ' + n + ' dari 6 pos. Ayo lanjutkan!';
     return { html: `<div class="wrap"><div class="hub">
