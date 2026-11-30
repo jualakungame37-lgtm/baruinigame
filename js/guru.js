@@ -7,7 +7,7 @@
    ========================================================= */
 (function () {
   'use strict';
-  const SK = 'pp_guru_on';
+  const SK = 'pp_guru_on', TK = 'pp_guru_t', RK = 'pp_role', IDLE = 20 * 60 * 1000;   // PIN terkunci lagi setelah 20 menit tanpa aktivitas
   const G = { listeners: [] };
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   async function hash(pin) {
@@ -17,26 +17,45 @@
   }
   const emit = () => G.listeners.forEach(f => { try { f(G.isGuru()); } catch (e) { } });
   G.onChange = f => { G.listeners.push(f); return () => { G.listeners = G.listeners.filter(x => x !== f); }; };
-  G.isGuru = () => { try { return sessionStorage.getItem(SK) === PPCloud.room(); } catch (e) { return false; } };
+  /* ---- dua tingkat ----
+     1) AKUN GURU = memilih tombol "Guru" di layar awal. TANPA PIN. Membuka semua tampilan guru.
+     2) PIN       = hanya untuk tindakan sensitif (mengabsen, mengubah data siswa, Panel Guru, rekap kelas, dsb). */
+  G.setRole = r => { try { sessionStorage.setItem(RK, r || ''); } catch (e) { } };
+  G.role = () => { try { return sessionStorage.getItem(RK) || ''; } catch (e) { return ''; } };
+  G.isTeacher = () => {
+    try { if (G.role() === 'guru') return true; if (window.PP) { if (PP.ctx && PP.ctx.isGuru) return true; if (PP.AV_GURU && window.PPStore && PP.AV_GURU[PPStore.data.avatar]) return true; } } catch (e) { }
+    return false;
+  };
+  /* true bila PIN sudah dimasukkan dan belum kedaluwarsa */
+  G.isGuru = () => {
+    try {
+      if (sessionStorage.getItem(SK) !== PPCloud.room()) return false;
+      const t = +sessionStorage.getItem(TK) || 0;
+      if (t && Date.now() - t > IDLE) { sessionStorage.removeItem(SK); sessionStorage.removeItem(TK); setTimeout(emit, 0); return false; }
+      sessionStorage.setItem(TK, String(Date.now())); return true;
+    } catch (e) { return false; }
+  };
   G.name = () => { try { return localStorage.getItem('pp_guru_name') || 'Guru'; } catch (e) { return 'Guru'; } };
-  G.logout = () => { try { sessionStorage.removeItem(SK); } catch (e) { } emit(); };
-  const on = nama => { try { sessionStorage.setItem(SK, PPCloud.room()); if (nama) localStorage.setItem('pp_guru_name', nama); } catch (e) { } emit(); };
-  G.grant = nama => on(nama || G.name());   // buka sesi guru tanpa PIN (dipakai bila karakter guru sudah dipilih)
+  G.logout = () => { try { sessionStorage.removeItem(SK); sessionStorage.removeItem(TK); } catch (e) { } emit(); };
+  const on = nama => { try { sessionStorage.setItem(SK, PPCloud.room()); sessionStorage.setItem(TK, String(Date.now())); if (nama) localStorage.setItem('pp_guru_name', nama); } catch (e) { } emit(); };
+  G.grant = () => { };   // DIMATIKAN: dulu membuka sesi guru tanpa PIN. Sekarang tindakan sensitif selalu memakai PIN.
   const digits = v => /^\d{4,6}$/.test(v);
   /* tampilkan kotak masuk/buat akun; done(true) bila berhasil */
-  G.login = async function (done) {
+  G.login = async function (done, why) {
     if (G.isGuru()) return done && done(true);
     const meta = await PPCloud.get('meta/pin');
     if (meta === undefined) { PP.ui.toast('Tidak bisa menghubungi server. Coba lagi.'); return done && done(false); }
     const exists = !!(meta && meta.h);
     const ruang = PPCloud.room();
-    PP.ui.modal(`<h3>${exists ? 'Masuk sebagai Guru' : 'Buat Akun Guru'}</h3>
-      <p class="modal-text small">${exists ? 'Masukkan PIN guru untuk ruangan <b>' + esc(ruang) + '</b>.' : 'Belum ada akun guru di ruangan <b>' + esc(ruang) + '</b>. Buat PIN 4–6 angka. Hanya guru yang memegang PIN ini yang bisa mengubah absen dan melihat rekap nilai.'}</p>
+    // PIN pertama hanya boleh dibuat dari akun guru, supaya siswa tidak bisa merebutnya lebih dulu
+    if (!exists && !G.isTeacher()) { PP.ui.toast('PIN guru belum dibuat. Pilih tombol "Guru" di layar awal untuk membuatnya.'); return done && done(false); }
+    PP.ui.modal(`<h3>${exists ? '🔐 PIN Guru' : '🔐 Buat PIN Guru'}</h3>
+      <p class="modal-text small">${exists ? (why ? 'PIN dibutuhkan untuk <b>' + esc(why) + '</b>. ' : '') + 'Masukkan PIN guru untuk ruangan <b>' + esc(ruang) + '</b>. Ini demi keamanan data siswa.' : 'Belum ada PIN di ruangan <b>' + esc(ruang) + '</b>. Buat PIN 4–6 angka. PIN hanya diminta saat <b>mengabsen, mengubah data siswa, atau membuka Panel Guru</b>.'}</p>
       ${exists ? '' : '<input id="gNama" class="ab-inp" maxlength="40" placeholder="Nama guru (opsional)" autocomplete="off">'}
       <input id="gPin" class="ab-inp" type="password" inputmode="numeric" maxlength="6" placeholder="PIN 4–6 angka" autocomplete="off" aria-label="PIN guru">
       ${exists ? '' : '<input id="gPin2" class="ab-inp" type="password" inputmode="numeric" maxlength="6" placeholder="Ulangi PIN" autocomplete="off" aria-label="Ulangi PIN">'}
       <p class="err small" id="gErr" role="alert" hidden></p>
-      <div class="row end"><button class="btn" data-close>Batal</button><button class="btn green" id="gOk">${exists ? 'Masuk' : 'Buat Akun'}</button></div>`);
+      <div class="row end"><button class="btn" data-close>Batal</button><button class="btn green" id="gOk">${exists ? 'Masuk' : 'Buat PIN'}</button></div>`);
     const err = t => { const e = PP.$('#gErr'); e.textContent = t; e.hidden = !t; };
     PP.$('#gPin').focus();
     PP.$('#gOk').onclick = async () => {
@@ -52,12 +71,12 @@
         if (again && again.h) { PP.ui.close(); PP.ui.toast('Akun guru sudah dibuat orang lain. Masuk dengan PIN.'); return G.login(done); }
         const ok = await PPCloud.put('meta/pin', { h: await hash(pin), n: nama, t: Date.now() });
         if (!ok) return err('Gagal menyimpan. Periksa koneksi lalu coba lagi.');
-        on(nama); PP.ui.close(); PP.ui.toast('Akun guru dibuat. Simpan PIN-mu!'); done && done(true);
+        on(nama); PP.ui.close(); PP.ui.toast('PIN guru dibuat. Simpan dan jangan bagikan ke siswa!'); done && done(true);
       }
     };
     PP.$('#gPin').addEventListener('keydown', e => { if (e.key === 'Enter') PP.$('#gOk').click(); });
   };
-  G.require = cb => G.isGuru() ? cb() : G.login(ok => { if (ok) cb(); });
+  G.require = (cb, why) => G.isGuru() ? cb() : G.login(ok => { if (ok) cb(); }, why);
   /* tombol status kecil yang dipasang di layar fitur guru */
   G.bar = function (host) {
     if (!host) return () => { };

@@ -16,7 +16,7 @@
   /* Guru = sesi PIN aktif ATAU karakter guru dipilih (dengan/tanpa PIN). Panel Guru selalu tampil untuk keduanya. */
   const guruAv = () => { try { return !!(window.PP && ((PP.AV_GURU && S() && S().data && PP.AV_GURU[S().data.avatar]) || (PP.ctx && PP.ctx.isGuru))); } catch (e) { return false; } };
   const isGuruNow = () => { try { return GU().isGuru() || guruAv(); } catch (e) { return false; } };
-  const bukaGuru = cb => { try { if (!GU().isGuru() && guruAv() && GU().grant) GU().grant(); } catch (e) { } GU().require(cb); };
+  const bukaGuru = cb => GU().require(cb, 'membuka Panel Guru');   // Panel Guru selalu memakai PIN, demi keamanan data siswa
   const sfx = n => { try { PPAudio.sfx(n); } catch (e) { } };
   const ic = (n, a, s) => PP.lkpdIcon(n, a, s);
   const toast = (m, i) => PP.ui.toast(m, i);
