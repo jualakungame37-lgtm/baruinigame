@@ -48,7 +48,7 @@ button.alt,.btn.alt{background:#f1dfb4}button.go{background:var(--green);color:#
 .cu .f{transform:translateZ(calc(var(--s)/2))}.cu .b{transform:rotateY(180deg) translateZ(calc(var(--s)/2))}.cu .l{transform:rotateY(-90deg) translateZ(calc(var(--s)/2))}.cu .r{transform:rotateY(90deg) translateZ(calc(var(--s)/2))}.cu .t{transform:rotateX(90deg) translateZ(calc(var(--s)/2))}.cu .u{transform:rotateX(-90deg) translateZ(calc(var(--s)/2))}
 @keyframes spin{to{transform:rotateX(360deg) rotateY(360deg)}}
 .stage{flex:1;position:relative;display:flex;perspective:1300px;min-height:0}
-.sl{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:12px;max-width:940px;margin:0 auto;width:100%;overflow:auto;padding:10px}
+.sl{flex:1;display:flex;flex-direction:column;justify-content:flex-start;align-items:center;text-align:center;gap:12px;max-width:940px;margin:0 auto;width:100%;min-height:0;overflow-y:auto;overflow-x:hidden;padding:10px;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}.sl>:first-child{margin-top:auto}.sl>:last-child{margin-bottom:auto}
 .sl.in{animation:flip .9s cubic-bezier(.2,.8,.2,1) both}
 @keyframes flip{from{opacity:0;transform:rotateY(-75deg) translateZ(-260px)}to{opacity:1;transform:none}}
 .sl h2{font-size:clamp(24px,5.5vw,46px);color:var(--gold);text-shadow:0 4px 0 #3b2314}
@@ -60,7 +60,7 @@ button.alt,.btn.alt{background:#f1dfb4}button.go{background:var(--green);color:#
 .qrow{display:flex;gap:22px;align-items:center;justify-content:center;flex-wrap:wrap}
 .pol{background:#fff9e9;color:var(--ink);padding:10px 10px 6px;border-radius:4px;box-shadow:0 18px 30px #000a;transform-style:preserve-3d;transition:transform .12s;max-width:min(320px,80vw)}
 .pol img{display:block;max-width:100%;max-height:260px;border-radius:2px}.pol span{display:block;font:700 15px "Pixelify Sans",monospace;margin-top:4px}
-.pol.file{width:230px;height:200px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px}.pol.file b{font:700 44px "Pixelify Sans",monospace;color:var(--green)}.pol.file span{word-break:break-all}
+.pol.file{width:230px;height:200px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px}.pol.file b{font:700 44px "Pixelify Sans",monospace;color:var(--green)}.pol.file span{overflow-wrap:anywhere}
 .txt{max-width:460px;display:flex;flex-direction:column;gap:10px;align-items:center}
 .tri path,.tri polygon,.tri line{fill:none;stroke:var(--gold);stroke-width:3;stroke-dasharray:420;stroke-dashoffset:420;animation:draw 2s ease forwards}
 .tri polygon.q1{animation-delay:.6s;fill:#2459a655}.tri polygon.q2{animation-delay:1s;fill:#16755755}.tri polygon.q3{animation-delay:1.4s;fill:#b8432b55}
@@ -71,7 +71,7 @@ button.alt,.btn.alt{background:#f1dfb4}button.go{background:var(--green);color:#
 @keyframes ring{to{stroke-dashoffset:var(--o)}}
 .wrapr{position:relative;display:grid;place-items:center}.wrapr .big{position:absolute;font-size:clamp(40px,10vw,72px)}
 .pb{height:8px;background:#3b2314;border-radius:4px;overflow:hidden;position:relative}.pb i{display:block;height:100%;background:var(--gold);width:0}
-.ctl{display:flex;gap:10px;justify-content:center;margin-top:10px;position:relative;flex-wrap:wrap}
+.ctl{display:flex;gap:10px;justify-content:center;margin-top:10px;position:relative;flex-wrap:wrap;flex:none;z-index:3}.pb{flex:none}.ctl button{padding:8px 14px}
 canvas#cf{position:absolute;inset:0;pointer-events:none;z-index:2}
 .chart{width:100%;max-width:640px;height:auto;background:#fff;border:3px solid var(--ink);border-radius:4px;margin:6px 0}.rw{padding:8px 0;border-top:2px dashed #b99a63}
  a.btn{text-decoration:none}.mk{margin-top:14px;padding:12px 14px;border:3px dashed var(--ink);border-radius:6px;background:#e9f1ff}.mk h3{font-size:20px}.mk table{width:100%;border-collapse:collapse;margin-top:8px}.mk td,.mk th{border:1px solid #b99a63;padding:4px 8px;text-align:left}.bdg{background:var(--red);color:#fff;border-radius:3px;padding:1px 8px;font-size:13px;vertical-align:middle}
@@ -82,7 +82,7 @@ canvas#cf{position:absolute;inset:0;pointer-events:none;z-index:2}
 #rkt table{width:100%;border-collapse:collapse;margin-top:8px}#rkt td,#rkt th{border:1px solid #b99a63;padding:4px 8px;text-align:left}
 @media(max-width:760px){.board{grid-template-columns:1fr}.hud{grid-template-columns:1fr 1fr}.hud>div:first-child{grid-column:1/-1}}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important;transition:none!important}}
-[hidden]{display:none!important}html{background:#b88a4a}.mk{background:#fff0c4!important}.emb body{background:transparent}.emb header.top{display:none}.emb .wrap{padding-top:46px}
+[hidden]{display:none!important}html{background:#b88a4a}.mk{background:#fff0c4!important}.emb body{background:transparent}.emb header.top{display:none}.emb .wrap{padding-top:10px}
 </style><script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script><script src="js/firebase-config.js"></script></head>
 <body><div class="wrap">
 <header class="top"><div><h1>Markas Detektif Pythagoras</h1><p class="sub">Cari jawaban di kartu fisik, foto kartunya, lalu isi angkanya di sini.</p></div></header>
@@ -98,11 +98,12 @@ canvas#cf{position:absolute;inset:0;pointer-events:none;z-index:2}
 <p class="sub" style="color:#7a5a38">Waktu 15 menit mulai berjalan saat kamu menekan Mulai misi. Biodata tidak bisa diubah setelah itu.</p>
 <div class="mk" id="media"><h3>📥 Media Kartu Detektif <span class="bdg">CETAK SENDIRI</span></h3>
 <p style="margin:4px 0 0">Kartu fisik untuk LKPD ini sudah tersedia. Unduh PDF-nya, cetak, lalu gunting. Tiap kelompok cukup mencetak halamannya sendiri.</p>
-<div class="row" style="margin-top:8px"><a class="btn go" href="media/kartu-detektif-pythagoras.pdf" download="Kartu-Detektif-Pythagoras.pdf">Unduh PDF kartu</a><a class="btn alt" href="media/kartu-detektif-pythagoras.pdf" target="_blank" rel="noopener">Lihat PDF</a></div>
+<div class="row" style="margin-top:8px"><a class="btn go" href="kartu-detektif-pythagoras.pdf" download="Kartu-Detektif-Pythagoras.pdf">Unduh PDF kartu</a><a class="btn alt" href="kartu-detektif-pythagoras.pdf" target="_blank" rel="noopener">Lihat PDF</a></div>
 <table><tr><th>Kelompok</th><th>Kartu</th><th>Cetak halaman</th></tr>
-<tr><td>1</td><td>#01 sampai #05</td><td><a href="media/kartu-detektif-pythagoras.pdf#page=1" target="_blank" rel="noopener">1</a> dan <a href="media/kartu-detektif-pythagoras.pdf#page=2" target="_blank" rel="noopener">2</a>, plus punggung kartu (hal. 5)</td></tr>
-<tr><td>2</td><td>#06 sampai #10</td><td><a href="media/kartu-detektif-pythagoras.pdf#page=2" target="_blank" rel="noopener">2</a> dan <a href="media/kartu-detektif-pythagoras.pdf#page=3" target="_blank" rel="noopener">3</a>, plus punggung kartu (hal. 5)</td></tr>
-<tr><td>3</td><td>#11 sampai #14, Kartu Rumus, Kartu Lencana</td><td><a href="media/kartu-detektif-pythagoras.pdf#page=3" target="_blank" rel="noopener">3</a> dan <a href="media/kartu-detektif-pythagoras.pdf#page=4" target="_blank" rel="noopener">4</a>, plus punggung kartu (hal. 5)</td></tr></table></div>
+<tr><td>1</td><td>#01 sampai #05</td><td><a href="kartu-detektif-pythagoras.pdf#page=1" target="_blank" rel="noopener">1</a> dan <a href="kartu-detektif-pythagoras.pdf#page=2" target="_blank" rel="noopener">2</a>, plus punggung kartu (hal. 5)</td></tr>
+<tr><td>2</td><td>#06 sampai #10</td><td><a href="kartu-detektif-pythagoras.pdf#page=2" target="_blank" rel="noopener">2</a> dan <a href="kartu-detektif-pythagoras.pdf#page=3" target="_blank" rel="noopener">3</a>, plus punggung kartu (hal. 5)</td></tr>
+<tr><td>3</td><td>#11 sampai #14, Kartu Rumus, Kartu Lencana</td><td><a href="kartu-detektif-pythagoras.pdf#page=3" target="_blank" rel="noopener">3</a> dan <a href="kartu-detektif-pythagoras.pdf#page=4" target="_blank" rel="noopener">4</a>, plus punggung kartu (hal. 5)</td></tr></table></div>
+<div class="mk" id="gpr" hidden><h3>🎬 Presentasi siswa <span class="bdg">GURU</span></h3><p style="margin:4px 0 0">Presentasi yang dikirim kelompok tersimpan di sini. Pilih kelompok, lalu tayangkan di IFP agar semua siswa bisa melihat.</p><div class="row" style="margin-top:8px"><button class="alt" id="gprr">Muat ulang daftar</button></div><p class="sync" id="gprm"></p><div id="gprl"></div></div>
 <details style="margin-top:12px"><summary style="cursor:pointer;font-weight:700">Panel guru: rekap, edit nilai, ganti password</summary><div class="row"><input type="password" id="rkc" placeholder="Kode guru" style="max-width:200px" autocomplete="off"><button id="rk">Buka panel guru</button><button class="alt" id="rkd" hidden>Unduh rekap Excel</button></div><p class="sync" id="rkm"></p><div id="rkt"></div><div id="gp" hidden><h3 style="margin:14px 0 6px;font-size:17px">Ganti password guru</h3><div class="row" style="margin-top:0"><input type="password" id="np" placeholder="Password baru (min. 6 karakter)" style="max-width:280px" autocomplete="new-password"><button id="npb">Simpan password</button></div><p class="sync" id="npm"></p></div></details>
 </section>
 
@@ -117,17 +118,17 @@ canvas#cf{position:absolute;inset:0;pointer-events:none;z-index:2}
 <div class="file"><h3 style="margin-bottom:10px;font-size:19px">Berkas kasus</h3><p class="sync" id="kt" style="margin:0 0 8px"></p><div class="chips" id="chips"></div>
 <div class="row"><button class="go" id="fb">Selesai mengerjakan</button></div><div class="cfm" id="fc" hidden></div>
 <div class="row"><button class="go" id="pres" disabled>Presentasi otomatis</button></div><p id="pn" style="font-size:14px;margin:8px 0 0"></p>
-<div id="dlb" hidden><h3 style="margin:14px 0 6px;font-size:17px">Unduh nilai</h3><div class="dl"><button id="dw">Dokumen Word</button><button id="dx" class="alt">Excel</button></div><p class="sync" id="dm"></p><div class="row"><button class="alt" id="bn2">Papan nilai kelas</button></div></div><p class="sync" id="sy"></p></div>
+<div id="dlb" hidden><h3 style="margin:14px 0 6px;font-size:17px">Unduh nilai</h3><div class="dl"><button id="dw">Dokumen Word</button><button id="dx" class="alt">Excel</button></div><p class="sync" id="dm"></p><div class="row"><button class="alt" id="bn2">Papan nilai kelas</button></div><h3 style="margin:14px 0 6px;font-size:17px">Presentasi untuk guru</h3><p style="font-size:14px;margin:0 0 6px">Presentasi kelompokmu tersimpan otomatis di akun guru saat pengerjaan dan presentasi selesai. Tekan tombol ini bila ingin mengirim ulang.</p><div class="row" style="margin-top:0"><button class="go" id="sp">Kirim presentasi ke guru</button></div><p class="sync" id="spm"></p></div><p class="sync" id="sy"></p></div>
 <div class="file" id="q"></div>
 </div></section>
 </div>
 
 <div class="ov" id="ov" role="dialog" aria-label="Presentasi hasil">
 <div class="bg" id="bg"></div><canvas id="cf"></canvas>
-<div class="ovt"><span>Presentasi · sisa waktu <b id="pt">15:00</b></span><span id="sn"></span><button class="go" id="pe">Selesai presentasi</button></div>
+<div class="ovt"><span id="pl">Presentasi · sisa waktu <b id="pt">15:00</b></span><span id="sn"></span><button class="go" id="pe">Selesai presentasi</button></div>
 <div class="stage"><div class="sl" id="sl"></div></div>
 <div class="pb"><i id="pbi"></i></div>
-<div class="ctl"><button class="alt" id="pv" aria-label="Sebelumnya">◀</button><button id="pp">Jeda</button><button class="alt" id="nx" aria-label="Berikutnya">▶</button><button class="alt" id="fs">Layar penuh</button><button class="alt" id="cl">Sembunyikan</button></div>
+<div class="ctl"><button class="alt" id="pv" aria-label="Slide sebelumnya">◀ Sebelumnya</button><button id="pp">Jeda</button><button class="go" id="nx" aria-label="Slide berikutnya">Lanjut ▶</button><button class="alt" id="fs">Layar penuh</button><button class="alt" id="cl">Sembunyikan</button></div>
 </div>
 
 <script>try{if(window.parent!==window)document.documentElement.classList.add("emb")}catch(e){}</script>
@@ -165,6 +166,7 @@ const MIS=["","Misi 1 · Mengenal segitiga","Misi 2 · Menemukan sisi","Misi 3 �
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const pad=n=>String(n+1).padStart(2,"0");
+let VIEW=false,SAVED=null;
 let g=1,S=null,cur=0,B={},T=null,CT=null,PT=null,ps=0,NS=1,D=8000,paused=false,tick=0,mem={},R=[];
 const rg=()=>GR[g-1],idx=()=>{const r=rg(),o=[];for(let i=r[0];i<=r[1];i++)o.push(i);return o};
 const rd=n=>{try{return JSON.parse(localStorage.getItem("detektif2-k"+n))}catch(e){return null}};
@@ -202,7 +204,7 @@ const nilai=()=>Math.round(okc()*100/idx().length);
 function clock(){if(S.fin){$("tm").textContent="Selesai";$("tm").className="";return}const l=left(),m=String(Math.floor(l/60000)).padStart(2,"0"),s=String(Math.floor(l%60000/1000)).padStart(2,"0");$("tm").textContent=m+":"+s;$("tm").className=l<120000?"low":"";if(l<=0)finish()}
 function draw(){
  const ix=idx(),n=ix.length;
- $("hd").textContent="Kelompok "+g+" · "+S.team;{const pg=[[1,2],[2,3],[3,4]][g-1];$("kt").innerHTML="📥 <a href=\"media/kartu-detektif-pythagoras.pdf#page="+pg[0]+"\" target=\"_blank\" rel=\"noopener\">Buka kartu kelompokmu (halaman "+pg[0]+" dan "+pg[1]+")</a>"}$("hm").textContent="Anggota: "+S.members.join(", ");
+ $("hd").textContent="Kelompok "+g+" · "+S.team;{const pg=[[1,2],[2,3],[3,4]][g-1];$("kt").innerHTML="📥 <a href=\"kartu-detektif-pythagoras.pdf#page="+pg[0]+"\" target=\"_blank\" rel=\"noopener\">Buka kartu kelompokmu (halaman "+pg[0]+" dan "+pg[1]+")</a>"}$("hm").textContent="Anggota: "+S.members.join(", ");
  $("nl").textContent=nilai();$("nlt").textContent=done()?"Nilai akhir":"Nilai sementara";$("nc").textContent=okc()+" benar dari "+n+" soal";
  $("chips").innerHTML=ix.map(i=>{const a=S.a[i];return `<button class="chip ${a&&a.ok?"ok":a&&a.w?"bad":"alt"} ${i===cur?"on":""}" data-i="${i}" aria-label="Kasus ${pad(i)}">${pad(i)}${B[i]?" 📎":""}</button>`}).join("");
  [...$("chips").children].forEach(b=>b.onclick=()=>{cur=+b.dataset.i;draw()});
@@ -216,10 +218,10 @@ function draw(){
  const b=B[cur],isimg=b&&(/^image\//.test(b.type)||/\.(jpe?g|png|gif|webp|heic|bmp)$/i.test(b.name));
  const pv=b?`<div class="pv">${isimg?`<img src="${b.url}" alt="Foto Kartu ${k}">`:`<div class="fi">${esc((b.name.split(".").pop()||"file").slice(0,4).toUpperCase())}</div>`}<span>${esc(b.name)}</span></div>`:"";
  let st="";
- if(a.ok)st=`<div class="msg good" role="status">✓ Cocok! Jawaban tepat dan sudah terkunci.</div>`;
- else if(a.w>=3)st=`<div class="msg no" role="status">✗ Salah 3 kali. Jawaban terkunci dan tidak bisa diubah. Lihat kunci dan caranya di bawah.</div>`;
- else if(a.w>0)st=`<div class="msg no" role="status">✗ Belum cocok. Baca ulang Kartu #${k}, perbaiki jawabanmu, lalu periksa lagi. Kunci dan cara muncul jika salah 3 kali.</div>`;
- else st=`<div class="msg" role="status"></div>`;
+ if(a.ok)st=`<div class="msg good" id="sm" role="status">✓ Cocok! Jawaban tepat dan sudah terkunci.</div>`;
+ else if(a.w>=3)st=`<div class="msg no" id="sm" role="status">✗ Salah 3 kali. Jawaban terkunci dan tidak bisa diubah. Lihat kunci dan caranya di bawah.</div>`;
+ else if(a.w>0)st=`<div class="msg no" id="sm" role="status">✗ Belum cocok. Baca ulang Kartu #${k}, perbaiki jawabanmu, lalu periksa lagi. Kunci dan cara muncul jika salah 3 kali.</div>`;
+ else st=`<div class="msg" id="sm" role="status"></div>`;
  const kb=(a.w>=3||(done()&&!a.ok))?`<div class="keyb"><b>Kunci jawaban: <span class="k">${esc(keyt(cur))}</span></b><p style="margin:6px 0 0">Cara menyelesaikan:</p><ol>${Q[cur][4].map(x=>`<li>${esc(x)}</li>`).join("")}</ol></div>`:"";
  $("q").innerHTML=`<span class="tag m${m}">${MIS[m]}</span><h2 style="margin-top:8px">Berkas kasus #${k}</h2><p style="margin:2px 0 0"><b>${t}</b></p>
  <div class="pick">Ambil Kartu #${k} dari tumpukan kelompokmu, baca data buktinya, hitung, lalu isi di sini.</div>
@@ -231,12 +233,14 @@ function draw(){
  $("ck").onclick=check;$("fi").onchange=e=>up(e.target.files[0]);
  const inp=$("a1");if(cur&&inp)inp.onkeydown=e=>{if(e.key==="Enter")check()};
 }
+const showSm=()=>{const m=$("sm");if(m)m.scrollIntoView({block:"nearest",behavior:"smooth"})};
+const warn=t=>{const m=$("sm");if(m){m.className="msg no";m.textContent=t;showSm()}};
 function check(){
  if(done())return;const a0=S.a[cur]||{w:0};if(a0.ok||a0.w>=3)return;
  let v,ok;
- if(cur===0){v=[$("a1").value,$("a2").value,$("a3").value].join("|");if(v.split("|").some(x=>!x))return $("q").querySelector(".msg").textContent="Pilih ketiga bagian dulu.";ok=v==="A|BC|AB² + AC² = BC²"}
- else{v=$("a1").value.trim();const n=Number(v.toLowerCase().replace(",",".").replace(/\s*(cm|m|meter)$/,""));if(!v||isNaN(n))return $("q").querySelector(".msg").textContent="Ketik angka hasilnya dulu.";ok=n===Q[cur][3]}
- S.a[cur]={...a0,v,ok,w:(a0.w||0)+(ok?0:1)};(S.h=S.h||[]).push({m:+((Date.now()-S.t0)/60000).toFixed(1),n:nilai()});if(S.h.length>40)S.h.shift();wr();draw();sync();
+ if(cur===0){v=[$("a1").value,$("a2").value,$("a3").value].join("|");if(v.split("|").some(x=>!x))return warn("Pilih ketiga bagian dulu.");ok=v==="A|BC|AB² + AC² = BC²"}
+ else{v=$("a1").value.trim();const n=Number(v.toLowerCase().replace(",",".").replace(/\s*(cm|m|meter)$/,""));if(!v||isNaN(n))return warn("Ketik angka hasilnya dulu.");ok=n===Q[cur][3]}
+ S.a[cur]={...a0,v,ok,w:(a0.w||0)+(ok?0:1)};(S.h=S.h||[]).push({m:+((Date.now()-S.t0)/60000).toFixed(1),n:nilai()});if(S.h.length>40)S.h.shift();wr();draw();sync();showSm()
 }
 async function up(f){
  if(!f||done())return;
@@ -247,7 +251,7 @@ async function up(f){
 }
 /* presentasi 3D otomatis */
 const grade=n=>n>=80?"MASTER DETECTIVE":n>=60?"DETEKTIF ANDAL":"DETEKTIF MAGANG";
-function pol(i){const b=B[i];if(!b)return `<div class="pol file"><b>?</b><span>Foto Kartu #${pad(i)} belum diunggah</span></div>`;
+function pol(i){const b=B[i];if(!b&&VIEW&&S.a[i]&&S.a[i].fn)return `<div class="pol file"><b>${esc((S.a[i].fn.split(".").pop()||"file").slice(0,4).toUpperCase())}</b><span>${esc(S.a[i].fn)}</span></div>`;if(!b)return `<div class="pol file"><b>?</b><span>Foto Kartu #${pad(i)} belum diunggah</span></div>`;
  if(/^image\//.test(b.type)||/\.(jpe?g|png|gif|webp|heic|bmp)$/i.test(b.name))return `<div class="pol"><img src="${b.url}" alt="Foto Kartu ${pad(i)}"><span>Kartu #${pad(i)}</span></div>`;
  return `<div class="pol file"><b>${esc((b.name.split(".").pop()||"file").slice(0,4).toUpperCase())}</b><span>${esc(b.name)}</span></div>`}
 function slides(){
@@ -271,7 +275,7 @@ $("pres").onclick=()=>{if(!done()||S.pend)return;if(!S.pt0){S.pt0=Date.now();wr(
 $("pp").onclick=()=>{if($("pp").textContent==="Ulangi"){paused=false;$("pp").textContent="Jeda";show(0);return}paused=!paused;$("pp").textContent=paused?"Lanjut":"Jeda"};
 $("pv").onclick=()=>show(ps-1);$("nx").onclick=()=>show(ps+1);
 $("fs").onclick=()=>{try{$("ov").requestFullscreen()}catch(e){}};
-$("cl").onclick=()=>{$("ov").classList.remove("show");clearInterval(T);try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}};
+$("cl").onclick=()=>{$("ov").classList.remove("show");clearInterval(T);try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}endView()};
 document.addEventListener("keydown",e=>{if(!$("ov").classList.contains("show"))return;if(e.key==="ArrowRight")show(ps+1);if(e.key==="ArrowLeft")show(ps-1);if(e.key==="Escape")$("cl").click();if(e.key===" "&&e.target.tagName!=="BUTTON"){e.preventDefault();$("pp").click()}});
 
 /* selesai, sinkron nilai, unduhan, rekap guru */
@@ -283,7 +287,7 @@ const stat=i=>S.a[i]&&S.a[i].ok?"Benar":"Salah atau belum benar";
 const slug=t=>t.replace(/[^\w]+/g,"_").slice(0,30);
 const fname=ext=>"Nilai_Kelompok"+g+"_"+slug(S.team)+"."+ext;
 const rows=()=>idx().map(i=>[pad(i),Q[i][0],ans(i),stat(i),(S.a[i]&&S.a[i].w)||0,keyt(i),Q[i][4].join(" ")]);
-function finish(){clearInterval(CT);if(!S.fin)S.fin=Math.min(Date.now(),S.t0+DUR);wr();draw();clock();sync()}
+function finish(){clearInterval(CT);if(!S.fin)S.fin=Math.min(Date.now(),S.t0+DUR);wr();draw();clock();sync();publish()}
 $("fb").onclick=()=>{const un=idx().filter(i=>!res(i)).length;$("fc").hidden=false;$("fc").innerHTML=`<b>Akhiri pengerjaan?</b><p style="margin:4px 0 8px">${un?un+" soal belum selesai. ":""}Setelah ini jawaban tidak bisa diubah dan waktu berhenti.</p><div class="row" style="margin:0"><button class="go" id="fy">Ya, selesai</button><button class="alt" id="fn">Batal</button></div>`;$("fy").onclick=()=>{$("fc").hidden=true;finish()};$("fn").onclick=()=>{$("fc").hidden=true}};
 async function sync(){
  const el=$("sy"),r=rg();
@@ -316,9 +320,9 @@ function xl(aoa,sheet,name,mid,cols){
  else save(name+".csv","\ufeff"+aoa.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(";")).join("\r\n"),mid)}
 $("dx").onclick=()=>{const r=rg();xl([["Kelompok",g],["Nama kelompok",S.team],["Anggota",S.members.join(", ")],["Kartu soal","#"+pad(r[0])+" - #"+pad(r[1])],["Waktu mengerjakan",used()],["Jawaban benar",okc()+" dari "+idx().length],["Nilai",nilai()],["Predikat",grade(nilai())],[],["Kartu","Soal","Jawaban kelompok","Status","Salah (kali)","Kunci jawaban","Cara menyelesaikan"],...rows()],"Nilai",fname("x").slice(0,-2),"dm",[18,28,22,20,12,34,70])};
 function pclock(){const l=Math.max(0,S.pt0+DURP-Date.now());$("pt").textContent=fmt(l);if(l<=0)endPres()}
-function endPres(){clearInterval(PT);clearInterval(T);if(!S.pend)S.pend=Date.now();wr();sync();$("ov").classList.remove("show");try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}draw()}
-$("pe").onclick=()=>{const b=$("pe");if(b.dataset.c){delete b.dataset.c;b.textContent="Selesai presentasi";endPres();return}b.dataset.c=1;b.textContent="Yakin? Klik lagi untuk menyudahi";setTimeout(()=>{delete b.dataset.c;b.textContent="Selesai presentasi"},4000)};
-$("rk").onclick=async()=>{const m=$("rkm");if(!await okGuru($("rkc").value)){m.className="sync no";return m.textContent="Kode guru salah."}$("gp").hidden=false;
+function endPres(){clearInterval(PT);clearInterval(T);if(!S.pend)S.pend=Date.now();wr();sync();publish();$("ov").classList.remove("show");try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}draw()}
+$("pe").onclick=()=>{if(VIEW){$("cl").click();return}const b=$("pe");if(b.dataset.c){delete b.dataset.c;b.textContent="Selesai presentasi";endPres();return}b.dataset.c=1;b.textContent="Yakin? Klik lagi untuk menyudahi";setTimeout(()=>{delete b.dataset.c;b.textContent="Selesai presentasi"},4000)};
+$("rk").onclick=async()=>{const m=$("rkm");if(!await okGuru($("rkc").value)){m.className="sync no";return m.textContent="Kode guru salah."}$("gp").hidden=false;showGpr();
  try{const db=window.claude&&await window.claude.use("db");if(!db)throw 0;const q=await db.collection("rekap").get();R=q.docs.map(d=>d.data()).sort((a,b)=>a.kelompok-b.kelompok);
   $("rkt").innerHTML=R.length?`<table><tr><th>Kel.</th><th>Nama kelompok</th><th>Anggota</th><th>Nilai</th><th>Status</th><th>Edit (guru)</th></tr>${R.map(r=>`<tr><td>${esc(r.kelompok)}</td><td>${esc(r.team)}</td><td>${esc(r.anggota)}</td><td><input type="number" min="0" max="100" value="${esc(r.nilai)}" data-k="${esc(r.kelompok)}" style="width:72px;padding:4px"></td><td>${esc(r.status)}</td><td><button data-s="${esc(r.kelompok)}">Simpan</button> <button class="alt" data-d="${esc(r.kelompok)}">Hapus</button></td></tr>`).join("")}</table>`:"Belum ada kelompok yang mengirim nilai.";
   $("rkd").hidden=!R.length;m.textContent="";m.className="sync"}
@@ -357,4 +361,51 @@ async function papan(from){
  const c=charts(L);$("bc1").innerHTML=L.length?c[0]:"Belum ada data.";$("bc2").innerHTML=L.length?c[1]:"";
  $("bh").innerHTML=L.map(r=>`<div class="rw"><b>Kelompok ${esc(r.kelompok)} · ${esc(r.team)}</b>, nilai ${esc(r.nilai)} (${esc(r.status||"")})<br><span>${esc(r.anggota||"")}</span><br>Riwayat: ${(r.riwayat||[]).map(p=>"menit "+p.m+" → "+p.n).join(" · ")||"belum ada"}</div>`).join("")}
 $("bn").onclick=()=>papan("s1");$("bn2").onclick=()=>papan("s2");$("bb").onclick=()=>{$("s3").hidden=true;$(back).hidden=false};
+
+/* simpan presentasi ke akun guru + guru menayangkan presentasi siswa */
+const compress=(blob,max=1000)=>new Promise(res=>{const u=URL.createObjectURL(blob),im=new Image();
+ im.onload=()=>{let d=null;try{const k=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(im.naturalWidth*k));c.height=Math.max(1,Math.round(im.naturalHeight*k));const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);d=c.toDataURL("image/jpeg",.7);if(d.length>240000)d=c.toDataURL("image/jpeg",.4);if(d.length>250000)d=null}catch(e){d=null}URL.revokeObjectURL(u);res(d)};
+ im.onerror=()=>{URL.revokeObjectURL(u);res(null)};im.src=u});
+let pubBusy=false,pubAgain=false;
+async function publish(){
+ if(!S||!S.fin)return;
+ if(pubBusy){pubAgain=true;return}
+ pubBusy=true;const m=$("spm"),kel=g;if(m){m.textContent="Mengirim presentasi ke guru…";m.className="sync"}
+ try{const db=await dbx();if(!db)throw 0;
+  const imgs={};for(const i of idx()){const a=S.a[i];if(!a||!a.fn)continue;const b=await fget(fk(i));if(b&&(/^image\//.test(b.type||"")||/\.(jpe?g|png|gif|webp|bmp)$/i.test(a.fn))){const d=await compress(b);if(d)imgs[i]=d}}
+  const now=new Date().toISOString(),r=rg();
+  await db.doc("pdata/k"+kel).set({g:kel,team:S.team,members:S.members,t0:S.t0,fin:S.fin||null,pend:S.pend||null,a:JSON.parse(JSON.stringify(S.a)),imgs,diperbarui:now});
+  await db.doc("pmeta/k"+kel).set({g:kel,team:S.team,anggota:S.members.join(", "),kartu:"#"+pad(r[0])+"-#"+pad(r[1]),nilai:nilai(),benar:okc(),total:idx().length,waktu:fmt(S.fin-S.t0),status:S.pend?"Presentasi selesai":"Pengerjaan selesai",foto:Object.keys(imgs).length,diperbarui:now});
+  if(m){m.textContent="✓ Presentasi tersimpan di akun guru ("+Object.keys(imgs).length+" foto kartu ikut terkirim).";m.className="sync ok"}
+ }catch(e){if(m){m.textContent="Belum terkirim ke guru: penyimpanan online tidak aktif atau aturan Firebase belum dipublikasikan. Tekan Kirim presentasi ke guru untuk mencoba lagi.";m.className="sync no"}}
+ pubBusy=false;if(pubAgain){pubAgain=false;publish()}
+}
+$("sp").onclick=()=>publish();
+
+async function loadGpr(){
+ const m=$("gprm"),el=$("gprl");m.className="sync";m.textContent="Memuat…";
+ try{const db=await dbx();if(!db)throw 0;const q=await db.collection("pmeta").get();const L=q.docs.map(d=>d.data()).filter(Boolean).sort((a,b)=>a.g-b.g);
+  el.innerHTML=L.length?`<table><tr><th>Kel.</th><th>Nama kelompok</th><th>Nilai</th><th>Status</th><th>Dikirim</th><th>Aksi</th></tr>${L.map(r=>`<tr><td>${esc(r.g)}</td><td>${esc(r.team)}<br><small>${esc(r.anggota||"")}</small></td><td>${esc(r.nilai)}</td><td>${esc(r.status||"")}${r.foto?" · "+esc(r.foto)+" foto":""}</td><td><small>${esc(new Date(r.diperbarui).toLocaleString("id-ID",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}))}</small></td><td><button class="go" data-p="${esc(r.g)}">▶ Tayangkan</button> <button class="alt" data-x="${esc(r.g)}">Hapus</button></td></tr>`).join("")}</table>`:"Belum ada presentasi yang dikirim siswa.";
+  m.textContent=""}
+ catch(e){m.className="sync no";m.textContent="Daftar belum bisa dimuat: penyimpanan online tidak aktif atau aturan Firebase belum dipublikasikan."}
+}
+const showGpr=()=>{$("gpr").hidden=false;loadGpr()};
+$("gprr").onclick=loadGpr;
+$("gprl").onclick=async e=>{const b=e.target.closest("button");if(!b)return;
+ if(b.dataset.x){if(!confirm("Hapus presentasi kelompok "+b.dataset.x+" dari akun guru?"))return;try{const db=await dbx();await db.doc("pdata/k"+b.dataset.x).delete();await db.doc("pmeta/k"+b.dataset.x).delete()}catch(x){}loadGpr();return}
+ if(b.dataset.p)playRemote(+b.dataset.p)};
+async function playRemote(n){
+ const m=$("gprm");m.className="sync";m.textContent="Memuat presentasi…";
+ try{const db=await dbx();if(!db)throw 0;const d=await db.doc("pdata/k"+n).get();if(!d.exists)throw 1;const r=d.data();
+  if(!VIEW)SAVED={g,S,B};
+  VIEW=true;g=+r.g||n;
+  S={team:r.team||"",members:Array.isArray(r.members)?r.members:Object.values(r.members||{}),t0:r.t0||0,fin:r.fin||r.t0||Date.now(),pend:r.pend||0,a:Object.assign({},r.a)};
+  B={};const im=r.imgs||{};Object.keys(im).forEach(i=>{if(im[i])B[i]={url:im[i],name:"foto-kartu.jpg",type:"image/jpeg"}});
+  m.textContent="";$("pl").style.display="none";
+  $("ov").classList.add("show");paused=false;$("pp").textContent="Jeda";ps=0;show(0);run();clearInterval(PT);
+ }catch(e){m.className="sync no";m.textContent=e===1?"Presentasi kelompok "+n+" tidak ditemukan.":"Presentasi belum bisa dimuat. Periksa koneksi dan aturan Firebase."}
+}
+function endView(){if(!VIEW)return;VIEW=false;clearInterval(T);$("pl").style.display="";if(SAVED){g=SAVED.g;S=SAVED.S;B=SAVED.B;SAVED=null}}
+try{if(window.parent&&window.parent!==window&&window.parent.PPGuru&&(window.parent.PPGuru.isTeacher&&window.parent.PPGuru.isTeacher()||window.parent.PPGuru.isGuru()))showGpr()}catch(e){}
+
 </script></body></html>

@@ -105,3 +105,12 @@ PDF scan diberi peringatan dan bisa dicoba OCR (Tesseract.js dari CDN, lambat).
 - Foto/bukti: bila `storageBucket` terisi di konfigurasi Firebase, file diunggah ke Storage (`lkpd/{kelompok}/...`, maks 25 MB; tempel ulang `storage.rules`). Tanpa Storage, gambar ≤300 KB dan berkas lain ≤380 KB disimpan di database; berkas lebih besar hanya tersimpan di perangkat pembuat.
 - Nilai LKPD otomatis muncul di Rekap Nilai (kolom Level & Nilai LKPD Proyek) dan baris sertifikat.
 - PIN guru hanya pengunci di aplikasi, bukan keamanan server.
+
+
+## LKPD Detektif: presentasi tersimpan di akun guru
+
+Rekap nilai dan presentasi kelompok disimpan di `pythagoras/lkpd_detektif/` (`rekap`, `pmeta`, `pdata`, `config`).
+Aturan untuk folder ini ada di `database.rules.json`. **Aturan harus dipublikasikan** agar penyimpanan bekerja:
+Firebase Console → Realtime Database → Rules → tempel isi `database.rules.json` → Publish
+(atau `firebase deploy --only database`). Tanpa langkah ini siswa melihat pesan "Belum terkirim ke guru".
+Guru yang masuk lewat tombol Guru melihat kartu "Presentasi siswa" di halaman awal LKPD Detektif, lalu menekan Tayangkan.

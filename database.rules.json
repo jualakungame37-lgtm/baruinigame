@@ -316,6 +316,41 @@
             }
           }
         }
+      },
+      "lkpd_detektif": {
+        "rekap": {
+          ".read": true,
+          "$k": {
+            ".write": true,
+            ".validate": "$k.matches(/^k[1-3]$/) && newData.hasChildren(['kelompok','team'])"
+          }
+        },
+        "config": {
+          "guru": {
+            ".read": true,
+            ".write": true,
+            ".validate": "newData.hasChild('h') && newData.child('h').isString() && newData.child('h').val().length === 64"
+          }
+        },
+        "pmeta": {
+          ".read": true,
+          "$k": {
+            ".write": true,
+            ".validate": "$k.matches(/^k[1-3]$/) && newData.hasChildren(['g','team','nilai'])"
+          }
+        },
+        "pdata": {
+          "$k": {
+            ".read": true,
+            ".write": true,
+            ".validate": "$k.matches(/^k[1-3]$/) && newData.hasChildren(['g','team','t0'])",
+            "imgs": {
+              "$i": {
+                ".validate": "newData.isString() && newData.val().length <= 250000"
+              }
+            }
+          }
+        }
       }
     }
   }
