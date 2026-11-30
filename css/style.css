@@ -2108,3 +2108,24 @@ img[src*="nusa_"] { image-rendering: pixelated; }
 .ab-src { margin: 2px 0; padding: 6px 12px; font-weight: 800; font-size: .9rem; border-radius: 12px; border: 2px solid; }
 .ab-src.def { color: #1f5f2a; background: #dcf7d2; border-color: #2c7a2c; }
 .ab-src.own { color: #1f4f8a; background: #e1efff; border-color: #2f7fd6; }
+
+/* Presentasi Kelas: tombol PDF + penampil PDF di dalam game (IFP / WebView) */
+.ph-dlbox { flex-wrap: wrap; cursor: default; }
+.ph-dlbox:hover { transform: none; background: #fff0c4; }
+.ph-dlbox .ph-dtx { flex: 1; min-width: 200px; display: grid; gap: 2px; }
+.ph-dlbox .ph-dtx b { font-weight: 800; }
+.ph-dbtn { display: flex; gap: 8px; flex-wrap: wrap; }
+.ph-b { min-height: 48px; padding: 8px 16px; font: 800 .95rem Nunito, sans-serif; color: #fff; border: 3px solid #3b2314; border-radius: 99px; box-shadow: 0 3px 0 #3b2314; cursor: pointer; touch-action: manipulation; }
+.ph-b.view { background: linear-gradient(#ffb84d, #e8821a); } .ph-b.down { background: linear-gradient(#5cc85c, #2c9a3a); } .ph-b.open { background: linear-gradient(#6ab4ff, #2f7fd6); }
+.ph-b:active { transform: translateY(2px); box-shadow: 0 1px 0 #3b2314; }
+.pdfv-modal { max-width: min(96vw, 980px) !important; width: 96vw; }
+.pdfv { display: flex; flex-direction: column; height: min(82vh, 760px); }
+.pdfv-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 4px 2px 8px; }
+.pdfv-bar b { flex: 1; font-size: 1.05rem; } .pdfv-cnt { font-size: .85rem; opacity: .8; }
+.pdfv-ctl { display: flex; gap: 6px; }
+.pdfv-ctl button { min-width: 48px; min-height: 44px; padding: 4px 12px; font: 800 1rem Nunito, sans-serif; color: #3b2314; background: #ffe9a6; border: 3px solid #3b2314; border-radius: 12px; cursor: pointer; touch-action: manipulation; }
+.pdfv-body { flex: 1; min-height: 0; overflow: auto; padding: 8px; background: #6b6256; border: 3px solid #3b2314; border-radius: 12px; touch-action: pan-y pinch-zoom; overscroll-behavior: contain; scrollbar-width: auto; text-align: center; }
+.pdfv-body::-webkit-scrollbar { width: 18px; } .pdfv-body::-webkit-scrollbar-thumb { background: #e8c868; border: 3px solid #6b6256; border-radius: 10px; min-height: 60px; }
+.pdfv-pg { display: block; margin: 0 auto 12px; max-width: none; background: #fff; box-shadow: 0 4px 14px rgba(0,0,0,.45); }
+.pdfv-err { padding: 24px 12px; color: #fff; }
+.pdfv-err .btn { margin: 4px; }
