@@ -54,7 +54,9 @@
     d.innerHTML = `<h2>${esc(title)}</h2><p>${esc(sub)}</p>${tableHtml(rows)}<p class="small">Dicetak dari Petualangan Pythagoras · Made by Didit Fakhrullah</p>`;
     document.body.appendChild(d); document.body.classList.add('rk-printing');
     const done = () => { document.body.classList.remove('rk-printing'); d.remove(); window.removeEventListener('afterprint', done); };
-    window.addEventListener('afterprint', done); setTimeout(() => { try { window.print(); } catch (e) { PP.ui.toast('Cetak tidak tersedia di sini.'); done(); } setTimeout(done, 60000); }, 120);
+    window.addEventListener('afterprint', done);
+    try { if (window.self !== window.top) PP.ui.toast('Game dibuka di dalam platform lain. Jika dialog cetak tidak muncul, buka game langsung di Chrome atau pakai tombol Word / Excel.'); } catch (e) { }
+    setTimeout(() => { try { window.print(); } catch (e) { PP.ui.toast('Cetak tidak tersedia di sini.'); done(); } setTimeout(done, 60000); }, 120);
   }
 
   PP.screens.rekap = function () {
