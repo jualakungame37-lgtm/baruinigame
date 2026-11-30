@@ -606,7 +606,7 @@
       ['tujuan', 'Tujuan Pembelajaran', 'Apa yang akan kamu kuasai.', 'tujuan', 'c1'],
       ['peta', 'Peta Petualangan', 'Enam pos misi menuju FINISH.', 'peta', 'c2'],
       ['materi_hub', 'Materi Pembelajaran', 'Konsep, contoh, dan penerapan.', 'materi', 'c3'],
-      ['buku', 'Buku Digital', 'Baca seperti buku asli.', 'materi', 'c14'],
+      ['buku', 'Buku Digital', 'Baca seperti buku asli.', 'buku_digital', 'c14'],
       ['video', 'Video Animasi', 'Tonton penjelasan bergerak.', 'video', 'c4'],
       ['eksplorasi', 'Eksplorasi Pythagoras', 'Ubah sisi, lihat luas persegi.', 'eksplorasi', 'c5'],
       ['games', 'Game dan Tantangan', 'Empat permainan seru.', 'games', 'c6'],
@@ -617,7 +617,7 @@
       ['integrasi', 'Integrasi Platform', 'Canva, AI Studio, Zeepquiz, Wordwall.', 'm_integrasi', 'c16'],
       ['offline', 'Mode Offline', 'Pasang & mainkan tanpa internet.', 'm_offline', 'c17'],
       ['lomba', 'Rekap dan Upload', 'Rekap, misi, toko, sertifikat.', 'lomba', 'c13'],
-      ['presentasi', 'Presentasi Kelas', 'Upload foto, video, dan dokumen.', 'lomba', 'c20'],
+      ['presentasi', 'Presentasi Kelas', 'Upload foto, video, dan dokumen.', 'presentasi', 'c20'],
       ['pengaturan', 'Pengaturan Akun', 'Ubah nama, kata sandi, kode guru.', 'pengaturan', 'c19']
     ];
     // LKPD Proyek disembunyikan dari menu utama (bukan dihapus): rute #lkpd tetap hidup dan dibuka lewat Presentasi Kelas.

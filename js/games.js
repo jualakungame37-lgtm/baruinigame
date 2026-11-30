@@ -57,6 +57,7 @@
         <p class="gx-by">Made by Didit Fakhrullah</p>
       </div>`,
       mount(root) {
+        const sc = root.querySelector('.gx-wrap'); if (sc && PP.scrollAssist) PP.scrollAssist(sc);
         root.querySelectorAll('.gx-card').forEach(btn => {
           btn.addEventListener('click', () => {
             const go = btn.dataset.go, mini = btn.dataset.mini;
