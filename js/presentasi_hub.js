@@ -5,7 +5,7 @@
 (function () {
   'use strict';
   PP.screens = PP.screens || {};
-  const PDF = 'media/kartu-detektif-pythagoras.pdf';
+  const PDF = 'kartu-detektif-pythagoras.pdf';   // file ada di folder utama repo (sebelumnya salah mengarah ke media/ sehingga 404)
   const PROYEK = ['lkpd'];   // nama asli layar LKPD Proyek (kartu menu + TITLES di app.js)
 
   const lama = PP.screens.presentasi;
