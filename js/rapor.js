@@ -23,7 +23,7 @@
       pos: S().doneCount(), jb: jbDone(), ex: num(Object.keys(ex.solved || {}).length, 9999),
       st: num(S().totalStars(), 1000), xp: num(d.xp, 1000000), lv: num(S().level(), 1000), co: num(ex.coins, 1000000),
       tc: num(d.tally && d.tally.correct, 100000), tw: num(d.tally && d.tally.wrong, 100000), bd: num(Object.keys(d.badges || {}).length + Object.keys((d.lomba && d.lomba.badges) || {}).length, 200),
-      rf: d.reflection ? 1 : 0, fn: num(S().finalScore(), 100), hn: num(d.quizHints && d.quizHints.total, 999), ts: Date.now()
+      rf: d.reflection ? 1 : 0, rm: (d.reflection && d.reflection.mood && d.reflection.mood.c) || 0, fn: num(S().finalScore(), 100), hn: num(d.quizHints && d.quizHints.total, 999), ts: Date.now()
     };
     ['ga', 'gb', 'gc', 'gd', 'gp', 'gt'].forEach(k => { if (o[k] < 0) o[k] = -1; });
     return o;
@@ -68,7 +68,7 @@
     ['n', 'Nama'], ['k', 'Kelas'], ['q', 'Kuis (terbaik)'], ['qa', 'Percobaan kuis'], ['ga', 'Game A Susun Segitiga'], ['gb', 'Game B Temukan Sisi'], ['gc', 'Game C Misi Jembatan'], ['gd', 'Game D Tantangan Akhir'], ['gr', 'Rata-rata game'],
     ['gp', 'Pesawat Pemburu (skor)'], ['gt', 'Tetris Pythagoras (skor)'],
     ['pos', 'Pos misi (dari 6)'], ['jb', 'Jalur Belajar (dari 6)'], ['ex', 'Soal Jelajah dijawab'], ['st', 'Bintang'], ['tc', 'Jawaban benar'], ['tw', 'Jawaban salah'], ['hn', 'Petunjuk dipakai'],
-    ['xp', 'XP'], ['lv', 'Level'], ['co', 'Koin'], ['bd', 'Lencana'], ['rf', 'Refleksi'], ['lkl', 'Level LKPD'], ['lkn', 'Nilai LKPD Proyek'], ['fn', 'Nilai akhir'], ['pr', 'Predikat'], ['H', 'Hadir'], ['I', 'Izin'], ['S', 'Sakit'], ['A', 'Alpa'], ['pct', '% Hadir'], ['ts', 'Terakhir aktif']
+    ['xp', 'XP'], ['lv', 'Level'], ['co', 'Koin'], ['bd', 'Lencana'], ['rf', 'Refleksi'], ['rm', 'Perasaan belajar'], ['lkl', 'Level LKPD'], ['lkn', 'Nilai LKPD Proyek'], ['fn', 'Nilai akhir'], ['pr', 'Predikat'], ['H', 'Hadir'], ['I', 'Izin'], ['S', 'Sakit'], ['A', 'Alpa'], ['pct', '% Hadir'], ['ts', 'Terakhir aktif']
   ];
   /* satu baris data mentah -> nilai tampilan sesuai kolom */
   R.cell = function (r, k) {
@@ -77,6 +77,7 @@
       case 'k': return v ? v.slice(0, 1) + ' ' + v.slice(1) : '';
       case 'q': case 'ga': case 'gb': case 'gc': case 'gd': case 'gr': case 'gp': case 'gt': return neg(v);
       case 'rf': return v ? 'Sudah' : 'Belum';
+      case 'rm': return ['', 'Senang', 'Biasa saja', 'Kurang senang', 'Marah'][v] || '';
       case 'pr': return S().predikat(r.fn || 0).t;
       case 'H': case 'I': case 'S': case 'A': return r.att ? r.att[k] : '';
       case 'pct': return r.att && r.hari ? Math.round(r.att.H / r.hari * 100) : '';

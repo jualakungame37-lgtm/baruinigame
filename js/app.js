@@ -123,10 +123,13 @@
   let inst = null, first = true, lastNav = 0;
   function parse() {
     const h = (location.hash || '').replace(/^#/, '');
+    if (PP.screens && PP.screens[h]) return { name: h, arg: '' };   // nama layar yang memuat tanda '-' (mis. profil-guru) jangan dipecah
     const i = h.indexOf('-');
     return i < 0 ? { name: h || 'splash', arg: '' } : { name: h.slice(0, i), arg: h.slice(i + 1) };
   }
   PP.go = function (route) {
+    // penjaga keluar halaman (mis. puzzle belum selesai): fungsi mengembalikan false untuk menahan perpindahan
+    if (typeof PP.leaveGuard === 'function') { let ok = true; try { ok = PP.leaveGuard(route) !== false; } catch (e) { ok = true; } if (!ok) return; }
     A.sfx('page'); lastNav = performance.now();       // satu suara perpindahan, di mana pun dipicunya
     if (location.hash === '#' + route) render(); else location.hash = route;
   };
@@ -408,7 +411,7 @@
       <div class="lp-row">
         <button class="btn lp-btn lp-guru" id="lpGuru">
           <span class="lp-av">${PP.img('guru_laki_0')}</span>
-          <b>Guru</b><small>Login dengan PIN</small>
+          <b>Guru</b><small>Akun guru, tanpa PIN</small>
         </button>
         <button class="btn lp-btn lp-siswa" id="lpSiswa">
           <span class="lp-av">${PP.img('boy_0')}</span>
@@ -418,19 +421,16 @@
     </div>`, { cls: 'lp-modal' });
     PP.$('#lpGuru').onclick = () => {
       PP.ui.close();
-      PPGuru.login(ok => {
-        if (!ok) return;
-        // Guru langsung ke profil dengan karakter guru
-        PP.ctx.isGuru = true;
-        if (!PP.registered() || !PP.AV_GURU[S.data.avatar]) {
-          PP.ctx.afterProfile = 'menu';
-          PP.go('profil-guru');
-        } else PP.go('menu');
-      });
+      // Masuk akun guru TANPA PIN. PIN baru diminta saat mengabsen, mengubah data siswa, atau membuka Panel Guru.
+      PP.ctx.isGuru = true; PPGuru.setRole('guru');
+      if (!PP.registered() || !PP.AV_GURU[S.data.avatar]) {
+        PP.ctx.afterProfile = 'menu';
+        PP.go('profil-guru');
+      } else PP.go('menu');
     };
     PP.$('#lpSiswa').onclick = () => {
       PP.ui.close();
-      PP.ctx.isGuru = false;
+      PP.ctx.isGuru = false; PPGuru.setRole('siswa');
       if (!PP.registered()) { PP.ctx.afterProfile = 'menu'; PP.go('profil'); }
       else PP.go('menu');
     };
@@ -565,6 +565,9 @@
               return `<label class="av ${d.avatar === k ? 'on' : ''}"><input type="radio" name="avG" value="${k}" ${d.avatar === k ? 'checked' : ''}><span class="av-pic">${PP.img(av.idle)}</span><span class="av-nm">${PP.esc(av.name)}</span></label>`;
             }).join('')}
           </fieldset>
+          <label class="fld">Kode server / ruangan (sama dengan kode siswa) ${PPNet.configured() ? '' : '(belum aktif)'}
+            <span class="rm-row"><input id="pfGRoom" maxlength="10" value="${PP.esc(PPNet.room() || PPNet.fromUrl())}" placeholder="${PPNet.configured() ? 'Kosongkan untuk server umum' : 'Online belum aktif'}" ${PPNet.configured() ? '' : 'disabled'} autocapitalize="characters" spellcheck="false"><button class="btn sm nosfx" type="button" id="pfGGen" ${PPNet.configured() ? '' : 'hidden'}>Buat kode</button></span></label>
+          <p class="small muted" style="margin:2px 0 6px">🔐 Tanpa PIN untuk masuk. PIN guru hanya diminta saat mengabsen, mengubah data siswa, atau membuka Panel Guru.</p>
           <p class="err" id="pfGErr" hidden></p>
           <div class="row center"><button class="btn green" type="submit">Simpan & Lanjutkan</button><button class="btn" type="button" data-go="splash">Kembali</button></div>
         </form>
@@ -574,14 +577,18 @@
           PP.$$('.av', root).forEach(l => l.classList.toggle('on', l.querySelector('input').checked)); A.sfx('tick');
         }));
         const err = m => { const e = PP.$('#pfGErr', root); e.textContent = m; e.hidden = !m; };
+        if (PP.$('#pfGGen', root)) PP.$('#pfGGen', root).onclick = () => { PP.$('#pfGRoom', root).value = PPNet.genRoom(); PP.ui.toast('Kode baru dibuat. Bagikan ke siswa.'); };
+        PP.$('#pfGRoom', root).addEventListener('input', e => { e.target.value = PPNet.normRoom(e.target.value); });
         PP.$('#pfGForm', root).addEventListener('submit', e => {
           e.preventDefault();
           const nm = PP.$('#pfGNama').value.trim(), sk = PP.$('#pfGSek').value.trim();
           const av = (PP.$('input[name=avG]:checked', root) || {}).value;
           if (!nm) { err('Nama guru belum diisi.'); PP.$('#pfGNama').focus(); return; }
           if (!av) { err('Pilih karakter guru dulu.'); return; }
+          let rc = ''; if (PPNet.configured()) { rc = PPNet.normRoom(PP.$('#pfGRoom').value); if (rc && !PPNet.validRoom(rc)) { err('Kode ruangan harus 3–10 huruf atau angka.'); PP.$('#pfGRoom').focus(); return; } }
           S.data.name = nm; S.data.guruNama = nm; S.data.sekolah = sk; S.data.avatar = av; S.data.kelas = 'Guru'; S.data.registered = true;
-          S.save();
+          S.save(); try { localStorage.setItem('pp_guru_name', nm); } catch (x) { }
+          if (rc) PPNet.setRoom(rc);
           if (!PPNet.room()) PPNet.setRoom(PPNet.defaultRoom());
           PPNet.sync();
           try { window.PPServer && PPServer.join(); } catch (x) {}
@@ -604,7 +611,7 @@
       ['tujuan', 'Tujuan Pembelajaran', 'Apa yang akan kamu kuasai.', 'tujuan', 'c1'],
       ['peta', 'Peta Petualangan', 'Enam pos misi menuju FINISH.', 'peta', 'c2'],
       ['materi_hub', 'Materi Pembelajaran', 'Konsep, contoh, dan penerapan.', 'materi', 'c3'],
-      ['buku', 'Buku Digital', 'Baca seperti buku asli.', 'materi', 'c14'],
+      ['buku', 'Buku Digital', 'Baca seperti buku asli.', 'buku_digital', 'c14'],
       ['video', 'Video Animasi', 'Tonton penjelasan bergerak.', 'video', 'c4'],
       ['eksplorasi', 'Eksplorasi Pythagoras', 'Ubah sisi, lihat luas persegi.', 'eksplorasi', 'c5'],
       ['games', 'Game dan Tantangan', 'Empat permainan seru.', 'games', 'c6'],
@@ -615,10 +622,12 @@
       ['integrasi', 'Integrasi Platform', 'Canva, AI Studio, Zeepquiz, Wordwall.', 'm_integrasi', 'c16'],
       ['offline', 'Mode Offline', 'Pasang & mainkan tanpa internet.', 'm_offline', 'c17'],
       ['lomba', 'Rekap dan Upload', 'Rekap, misi, toko, sertifikat.', 'lomba', 'c13'],
-      ['presentasi', 'Presentasi Kelas', 'Upload foto, video, dan dokumen.', 'lomba', 'c20'],
+      ['presentasi', 'Presentasi Kelas', 'Upload foto, video, dan dokumen.', 'presentasi', 'c20'],
       ['pengaturan', 'Pengaturan Akun', 'Ubah nama, kata sandi, kode guru.', 'pengaturan', 'c19']
     ];
-    const visibleCards = cards;
+    // LKPD Proyek disembunyikan dari menu utama (bukan dihapus): rute #lkpd tetap hidup dan dibuka lewat Presentasi Kelas.
+    const HIDDEN_CARDS = ['lkpd'];
+    const visibleCards = cards.filter(c => HIDDEN_CARDS.indexOf(c[0]) < 0);
     const next = S.nextMission(), n = S.doneCount();
     const msg = n === 0 ? 'Pilih menu. Untuk memulai, buka Peta Petualangan.' : n === 6 ? 'Hebat! Semua pos selesai. Cek hasilmu di Program Penilaian.' : 'Kamu sudah menyelesaikan ' + n + ' dari 6 pos. Ayo lanjutkan!';
     return { html: `<div class="wrap"><div class="hub">

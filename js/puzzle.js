@@ -73,6 +73,7 @@
         const el = svg.querySelector(`.pz-slot[data-s="${k}"]`); el.classList.add('hint'); setTimeout(() => el.classList.remove('hint'), 1800); speak(slots[k].hint || 'Cari tempat yang berkedip.');
       }
     });
+    root.__pz = { unit: 'potongan', total: slots.length, left: () => slots.length - st.filled.filter(x => x !== null).length };
     build(); speak(say.start);
   }
 
@@ -199,6 +200,7 @@
       let reg = !st.got.A ? 'A' : !st.got.B ? 'B' : 'C'; const el = svg.querySelector(`.pz-reg[data-r="${reg}"]`); el.classList.add('hint'); setTimeout(() => el.classList.remove('hint'), 1800);
       speak(reg === 'A' ? 'Seret kotak a² ke bingkai yang berkedip.' : reg === 'B' ? '4 puing hijau disusun menjadi persegi di bingkai yang berkedip.' : 'Pindahkan a² dan 4 puing ke bingkai c² yang berkedip. Puing mengelilingi kotak a².');
     });
+    root.__pz = { unit: 'langkah', total: 3, left: () => 3 - ['A', 'B', 'C'].filter(r => st.got[r]).length };
     build();
   }
 
@@ -279,6 +281,59 @@
     draw();
   }
 
+
+  /* ---------- Layar sentuh / IFP: gulir tidak boleh macet ----------
+     Papan puzzle dulu memakai touch-action:none sehingga seluruh gambar menelan gerakan jari
+     dan halaman tidak bisa digulir. Sekarang: area kosong boleh digulir, hanya potongan yang diseret. */
+  (function () {
+    if (window.__pzTouchGuard) return; window.__pzTouchGuard = true;
+    let lock = false;
+    const opt = { passive: false, capture: true };
+    document.addEventListener('touchstart', e => { const t = e.target; lock = !!(t && t.closest && t.closest('.pz-piece')); }, opt);
+    document.addEventListener('touchmove', e => { if (lock && e.cancelable) e.preventDefault(); }, opt);
+    const off = () => { lock = false; };
+    document.addEventListener('touchend', off, true); document.addEventListener('touchcancel', off, true);
+  })();
+
+  /* Bantuan gulir: tombol ▲ ▼ besar + seret-untuk-gulir (mouse/pena) + papan gulir tebal */
+  PP.scrollAssist = function (el) {
+    if (!el) return;
+    let sa = el.__sa;
+    if (!sa) {
+      const bar = document.createElement('div'); bar.className = 'sa-bar';
+      bar.innerHTML = '<button type="button" class="sa-b sa-up nosfx" aria-label="Gulir ke atas" hidden>▲ Atas</button><button type="button" class="sa-b sa-dn nosfx" aria-label="Gulir ke bawah" hidden>▼ Gulir ke bawah</button>';
+      const up = bar.children[0], dn = bar.children[1];
+      const max = () => el.scrollHeight - el.clientHeight;
+      const upd = () => { const m = max(); dn.hidden = !(m > 40 && el.scrollTop < m - 30); up.hidden = !(el.scrollTop > 40); };
+      const by = d => el.scrollBy ? el.scrollBy({ top: d, behavior: 'smooth' }) : (el.scrollTop += d);
+      up.onclick = () => by(-el.clientHeight * 0.7); dn.onclick = () => by(el.clientHeight * 0.7);
+      el.addEventListener('scroll', upd, { passive: true }); window.addEventListener('resize', upd);
+      const tm = setInterval(() => { if (!el.isConnected) { clearInterval(tm); window.removeEventListener('resize', upd); return; } upd(); }, 450);
+      // seret kosong untuk menggulir (mouse / pena papan tulis); jari sudah ditangani peramban
+      let d = null;
+      el.addEventListener('pointerdown', e => {
+        if (e.pointerType === 'touch' || e.button > 0 || e.target.closest('.pz-piece,button,input,select,textarea,a,label,.chip,.tab,summary,[contenteditable],canvas')) return;
+        d = { y: e.clientY, t: el.scrollTop, on: false };
+      });
+      window.addEventListener('pointermove', e => { if (!d) return; const dy = e.clientY - d.y; if (!d.on && Math.abs(dy) > 6) d.on = true; if (d.on) el.scrollTop = d.t - dy; });
+      const stop = () => { d = null; }; window.addEventListener('pointerup', stop); window.addEventListener('pointercancel', stop);
+      sa = el.__sa = { bar, upd };
+    }
+    if (!sa.bar.isConnected) el.appendChild(sa.bar);
+    sa.upd();
+  };
+
+  /* Tanya dulu sebelum meninggalkan puzzle yang belum selesai */
+  function askLeave(z, go) {
+    const n = z.total - z.left();
+    PP.ui.modal(`<h3>🧩 Puzzle belum selesai!</h3>
+      <p class="modal-text">Kamu baru menyelesaikan <b>${n} dari ${z.total} ${z.unit}</b>. Masih ada <b>${z.left()} ${z.unit}</b> lagi yang harus disusun.</p>
+      <p class="modal-text small">Kalau pindah sekarang, susunanmu akan hilang. Lanjutkan sampai semua selesai supaya buktinya lengkap.</p>
+      <div class="row end"><button class="btn gold" id="pzStay">👍 Lanjut menyusun</button><button class="btn" id="pzLeave">Tetap pindah</button></div>`);
+    PP.$('#pzStay').onclick = () => PP.ui.close();
+    PP.$('#pzLeave').onclick = () => { PP.ui.close(); go(); };
+  }
+
   /* ---------- Hub ---------- */
   const TABS = [
     ['geser', '1. Geser Sisi', 'Ubah sisi segitiga dan amati luas persegi.'],
@@ -295,27 +350,57 @@
         <div class="exh-tabs" role="tablist">${TABS.map((t, i) => `<button class="tab${i ? '' : ' on'}" role="tab" data-t="${t[0]}">${t[1]}</button>`).join('')}</div>
         <p class="exh-desc"></p><div class="exh-body"></div></div></div>`,
       mount(root) {
-        const body = PP.$('.exh-body', root), desc = PP.$('.exh-desc', root); let cur = null;
+        const body = PP.$('.exh-body', root), desc = PP.$('.exh-desc', root); let cur = null, curKey = null, statT = null;
+        const isDone = k => !!(S.data && S.data['pz_' + k]);
+        const hostEl = () => PP.$('.pz-host', body);
+        // puzzle yang sedang tampil dan belum selesai (null kalau sudah selesai / bukan puzzle)
+        const unfinished = () => { const h = hostEl(), z = h && h.__pz; return (z && curKey && !isDone(curKey) && z.left() > 0) ? z : null; };
+        const guardGo = go => { const z = unfinished(); if (z) askLeave(z, go); else go(); };
+        const VARS = { persegi: [['sq3', '3 · 4 · 5', 0], ['sq5', '5 · 12 · 13', 1]], bukti: [['proof1', 'Cara 1', 0], ['proof2', 'Cara 2', 1]] };
+        // papan status di atas puzzle: langkah, sisa potongan, dan puzzle lain yang belum dikerjakan
+        const paintStat = () => {
+          const st = PP.$('.pz-stat', body), h = hostEl(); if (!st || !h || !h.__pz) return;
+          const z = h.__pz, left = z.left(), n = z.total - left, fin = left === 0;
+          const rest = (VARS[cur] || []).filter(v => v[0] !== curKey && !isDone(v[0]));
+          PP.$$('.pz-pick .chip', body).forEach((c, i) => { const v = (VARS[cur] || [])[i]; c.classList.toggle('pzdone', !!(v && isDone(v[0]))); });
+          let html;
+          if (fin) html = `<span class="ps-ic">✅</span><div class="ps-tx"><b>Puzzle ini selesai. Hebat!</b>${rest.length ? `<span>Masih ada <b>${rest.length} puzzle lagi</b> yang belum disusun: ${rest.map(v => v[1]).join(', ')}.</span>` : '<span>Semua puzzle di bagian ini sudah selesai.</span>'}</div>${rest.length ? `<button type="button" class="btn sm gold nosfx" data-ps="next" data-i="${rest[0][2]}">Kerjakan ${rest[0][1]} ▶</button>` : ''}`;
+          else html = `<span class="ps-ic">🧩</span><div class="ps-tx"><b>Puzzle belum selesai · ${z.unit === 'langkah' ? 'Langkah ' + Math.min(n + 1, z.total) + ' dari ' + z.total : n + ' dari ' + z.total + ' ' + z.unit}</b><span>${n === 0 ? 'Cara main: seret potongan ke bingkai yang pas. Potongan ada di bawah, gulir ke bawah kalau belum terlihat. Bingung? Tekan 💡 Petunjuk.' : 'Masih ada <b>' + left + ' ' + z.unit + '</b> lagi yang harus disusun.'}</span></div><div class="ps-bar"><i style="width:${Math.round(100 * n / z.total)}%"></i></div>`;
+          st.className = 'pz-stat ' + (fin ? 'ok' : (n === 0 ? 'new' : 'warn'));
+          if (st.__h !== html) { st.innerHTML = html; st.__h = html; }
+        };
+        const mkStat = () => { const d = document.createElement('div'); d.className = 'pz-stat'; d.setAttribute('role', 'status'); d.setAttribute('aria-live', 'polite'); d.onclick = e => { const b = e.target.closest('[data-ps=next]'); if (b) { const c = PP.$$('.pz-pick .chip', body)[+b.dataset.i]; c && c.click(); } }; return d; };
+        PP.leaveGuard = route => {
+          if ((location.hash || '').replace(/^#/, '') === route) return true;
+          const z = unfinished(); if (!z) return true;
+          askLeave(z, () => { PP.leaveGuard = null; PP.go(route); }); return false;
+        };
+        statT = setInterval(() => { if (!root.isConnected) { clearInterval(statT); if (PP.leaveGuard && PP.leaveGuard.__eks) PP.leaveGuard = null; return; } paintStat(); }, 350);
+        PP.leaveGuard.__eks = true;
         const show = id => {
-          cur = id; PP.$$('.exh-tabs .tab', root).forEach(b => b.classList.toggle('on', b.dataset.t === id)); desc.textContent = TABS.find(t => t[0] === id)[2]; body.innerHTML = '';
+          cur = id; curKey = null; PP.$$('.exh-tabs .tab', root).forEach(b => b.classList.toggle('on', b.dataset.t === id)); desc.textContent = TABS.find(t => t[0] === id)[2]; body.innerHTML = '';
           if (id === 'geser') { const s = PP.screens.eksplorasiSlider(); body.innerHTML = s.html.replace(/^<div class="wrap narrowish"><div class="panel fill pad"><h2 class="h-title">[^<]*<\/h2>\s*<p>[^<]*<\/p>/, '<div><div>'); s.mount(body); }
           else if (id === 'persegi') {
-            body.innerHTML = `<div class="chips pz-pick"><button class="chip on" data-v="3,4">3 · 4 · 5</button><button class="chip" data-v="5,12">5 · 12 · 13</button></div><div class="pz-host"></div><div class="pz-note tip" hidden><span>Temuan: kotak a² dan 4 puing b² memenuhi bingkai c² dengan pas. Jadi a² + b² = c².</span></div>`;
-            const host = PP.$('.pz-host', body), go = v => { const [a, b] = v.split(',').map(Number); PP.$('.pz-note', body).hidden = true; buildSquares(host, a, b); };
-            PP.$('.pz-pick', body).onclick = e => { const c = e.target.closest('.chip'); if (!c) return; PP.$$('.chip', body).forEach(x => x.classList.toggle('on', x === c)); go(c.dataset.v); }; go('3,4');
+            body.innerHTML = `<div class="chips pz-pick"><button class="chip on" data-pv="3,4">3 · 4 · 5</button><button class="chip" data-pv="5,12">5 · 12 · 13</button></div><div class="pz-host"></div><div class="pz-note tip" hidden><span>Temuan: kotak a² dan 4 puing b² memenuhi bingkai c² dengan pas. Jadi a² + b² = c².</span></div>`;
+            const host = PP.$('.pz-host', body), go = v => { const [a, b] = v.split(',').map(Number); curKey = 'sq' + a; PP.$('.pz-note', body).hidden = true; buildSquares(host, a, b); paintStat(); };
+            host.parentNode.insertBefore(mkStat(), host);
+            PP.$('.pz-pick', body).onclick = e => { const c = e.target.closest('.chip'); if (!c || c.classList.contains('on')) return; guardGo(() => { PP.$$('.pz-pick .chip', body).forEach(x => x.classList.toggle('on', x === c)); go(c.dataset.pv); }); }; go('3,4');
           } else if (id === 'bukti') {
             body.innerHTML = `<div class="chips pz-pick"><button class="chip on" data-s="1">Cara 1: 4 segitiga + c²</button><button class="chip" data-s="2">Cara 2: 4 segitiga + a² + b²</button></div><div class="pz-host"></div><div class="pz-note tip" hidden><span>Kedua bingkai luasnya sama. Jadi c² = a² + b².</span></div>`;
-            const host = PP.$('.pz-host', body), go = s => { PP.$('.pz-note', body).hidden = true; buildProof(host, s, 3, 4); };
-            PP.$('.pz-pick', body).onclick = e => { const c = e.target.closest('.chip'); if (!c) return; PP.$$('.chip', body).forEach(x => x.classList.toggle('on', x === c)); go(+c.dataset.s); }; go(1);
+            const host = PP.$('.pz-host', body), go = s => { curKey = 'proof' + s; PP.$('.pz-note', body).hidden = true; buildProof(host, s, 3, 4); paintStat(); };
+            host.parentNode.insertBefore(mkStat(), host);
+            PP.$('.pz-pick', body).onclick = e => { const c = e.target.closest('.chip'); if (!c || c.classList.contains('on')) return; guardGo(() => { PP.$$('.pz-pick .chip', body).forEach(x => x.classList.toggle('on', x === c)); go(+c.dataset.s); }); }; go(1);
           } else if (id === 'latihan') latihan(body);
           else if (id === 'jalur') {
             body.innerHTML = `<div class="jb-card"><div class="jb-card-t"><h3>Jalur Belajar</h3><p>Rute 6 pos di peta. Di tiap pos, guru bercerita, memberi contoh, lalu kamu mengerjakan soal dengan petunjuk bertahap dan animasi penjelasan. Pos berikutnya terbuka setelah pos sebelumnya selesai.</p><button class="btn green xl" id="jbGo">Mulai Jalur Belajar</button></div></div>`;
             PP.$('#jbGo', body).onclick = () => { try { if (window.JB && JB.enabled) PP.go('jalur'); else PP.ui.toast('Jalur Belajar sedang dinonaktifkan.'); } catch (e) { PP.ui.toast('Jalur Belajar belum bisa dibuka.'); } };
           } else hipo(body);
+          PP.scrollAssist(body); body.scrollTop = 0;
         };
-        PP.$('.exh-tabs', root).onclick = e => { const b = e.target.closest('.tab'); if (b && b.dataset.t !== cur) show(b.dataset.t); };
+        PP.$('.exh-tabs', root).onclick = e => { const b = e.target.closest('.tab'); if (b && b.dataset.t !== cur) guardGo(() => show(b.dataset.t)); };
         show('geser');
-      }
+      },
+      unmount() { if (PP.leaveGuard && PP.leaveGuard.__eks) PP.leaveGuard = null; }
     };
   };
 })();

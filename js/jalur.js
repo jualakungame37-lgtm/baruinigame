@@ -244,7 +244,12 @@
         s.innerHTML = `<h3>${esc(q.teks)}</h3><div class="jb-puz"></div><div class="jb-act"><button class="btn green" data-a="next" disabled>Lanjut</button></div>`;
         const host = $('.jb-puz', s), nb = $('[data-a=next]', s);
         const note = document.createElement('div'); note.className = 'pz-note'; note.hidden = true; host.parentNode.insertBefore(note, host.nextSibling);
-        try { const wrap = document.createElement('div'); host.appendChild(wrap); PP.puzzle.proof(wrap, 1, 3, 4); new MutationObserver(() => { if (!note.hidden) nb.disabled = false; }).observe(note, { attributes: true, attributeFilter: ['hidden'] }); }
+        try { const wrap = document.createElement('div'); host.appendChild(wrap); PP.puzzle.proof(wrap, 1, 3, 4);
+          // bantuan layar sentuh/IFP: gulir mudah + tahu kenapa tombol Lanjut belum menyala
+          if (PP.scrollAssist) PP.scrollAssist(host);
+          const lk = document.createElement('div'); lk.className = 'pz-stat warn jb-lock'; host.parentNode.insertBefore(lk, nb.parentNode);
+          const tk = setInterval(() => { if (!lk.isConnected) { clearInterval(tk); return; } const z = wrap.__pz; if (!z) return; const l = z.left(); lk.className = 'pz-stat jb-lock ' + (l > 0 ? 'warn' : 'ok'); const h = l > 0 ? `<span class="ps-ic">🧩</span><div class="ps-tx"><b>Puzzle belum selesai · susun ${l} potongan lagi</b><span>Tombol Lanjut baru menyala setelah semua potongan terpasang. Gulir ke bawah kalau potongan belum terlihat.</span></div>` : '<span class="ps-ic">✅</span><div class="ps-tx"><b>Puzzle selesai!</b><span>Tekan Lanjut untuk meneruskan.</span></div>'; if (lk.__h !== h) { lk.innerHTML = h; lk.__h = h; } }, 350);
+          new MutationObserver(() => { if (!note.hidden) nb.disabled = false; }).observe(note, { attributes: true, attributeFilter: ['hidden'] }); }
         catch (e) { nb.disabled = false; }
         // catatan: puzzle menaruh pz-note di parent host; amati juga di sana
         const alt = $('.pz-note', host); if (alt) new MutationObserver(() => { if (!alt.hidden) nb.disabled = false; }).observe(alt, { attributes: true, attributeFilter: ['hidden'] });

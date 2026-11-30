@@ -5,8 +5,76 @@
 (function () {
   'use strict';
   PP.screens = PP.screens || {};
-  const PDF = 'media/kartu-detektif-pythagoras.pdf';
+  const PDF = 'kartu-detektif-pythagoras.pdf';   // file ada di folder utama repo (sebelumnya salah mengarah ke media/ sehingga 404)
   const PROYEK = ['lkpd'];   // nama asli layar LKPD Proyek (kartu menu + TITLES di app.js)
+
+
+  /* ---------- PDF Kartu Detektif: unduh yang tahan banting + penampil di dalam game ----------
+     Layar IFP / WebView sekolah sering memblokir unduhan atau tidak punya penampil PDF bawaan.
+     Jalur 1: ambil berkas lalu simpan lewat blob. Jalur 2: tautan langsung. Jalur 3: penampil pdf.js (lokal, tanpa internet). */
+  async function unduhPdf() {
+    const NAMA = 'Kartu-Detektif-Pythagoras.pdf';
+    try {
+      const r = await fetch(PDF, { cache: 'no-cache' });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const b = await r.blob();
+      if (!b.size) throw new Error('kosong');
+      const blob = new Blob([b], { type: 'application/pdf' });
+      if (navigator.msSaveOrOpenBlob) { navigator.msSaveOrOpenBlob(blob, NAMA); return; }
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = NAMA; a.rel = 'noopener'; a.style.display = 'none';
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 8000);
+      PP.ui.toast('Mengunduh… Jika tidak ada berkas yang muncul, pakai tombol "Lihat di sini".');
+    } catch (e) {
+      PP.ui.toast('Unduhan tidak berhasil di perangkat ini. Membuka penampil di dalam game.');
+      bukaPdf();
+    }
+  }
+  const muatSkrip = src => new Promise((ok, no) => { const el = document.createElement('script'); el.src = src; el.onload = ok; el.onerror = () => no(new Error('gagal memuat ' + src)); document.head.appendChild(el); });
+  async function muatPdfJs() {
+    if (window.pdfjsLib) return window.pdfjsLib;
+    try { await muatSkrip('lib/pdf.min.js'); pdfjsLib.GlobalWorkerOptions.workerSrc = 'lib/pdf.worker.min.js'; }
+    catch (e) { await muatSkrip('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js'); pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'; }
+    return window.pdfjsLib;
+  }
+  function bukaPdf() {
+    PP.ui.modal(`<div class="pdfv" role="dialog" aria-label="Kartu Detektif Pythagoras (PDF)">
+      <div class="pdfv-bar"><b>🔍 Kartu Detektif</b><span class="pdfv-cnt" id="pvPg" aria-live="polite">Memuat…</span>
+        <span class="pdfv-ctl"><button type="button" class="nosfx" id="pvOut" aria-label="Perkecil">－</button><button type="button" class="nosfx" id="pvIn" aria-label="Perbesar">＋</button><button type="button" class="nosfx" id="pvPrint">🖨 Cetak</button><button type="button" class="nosfx" data-close aria-label="Tutup">✕</button></span></div>
+      <div class="pdfv-body" id="pvBody"><p class="small" style="text-align:center;padding:24px">Memuat kartu…</p></div></div>`, { cls: 'pdfv-modal' });
+    const body = document.getElementById('pvBody'), pg = document.getElementById('pvPg');
+    let doc = null, scale = 1, token = 0;
+    const gagal = (m) => { body.innerHTML = `<div class="pdfv-err"><p><b>${m}</b></p><p class="small">Kartu tidak bisa ditampilkan di perangkat ini. Coba salah satu cara ini:</p><p><a class="btn gold" href="${PDF}" target="_blank" rel="noopener">↗ Buka PDF</a> <a class="btn" href="${PDF}" download="Kartu-Detektif-Pythagoras.pdf">⬇ Unduh</a></p></div>`; pg.textContent = ''; };
+    const gambar = async () => {
+      if (!doc) return; const my = ++token; body.innerHTML = ''; const w = Math.max(280, body.clientWidth - 24);
+      for (let i = 1; i <= doc.numPages; i++) {
+        if (my !== token) return;
+        const page = await doc.getPage(i), v0 = page.getViewport({ scale: 1 }), k = (w / v0.width) * scale * Math.min(2, window.devicePixelRatio || 1);
+        const v = page.getViewport({ scale: k }), c = document.createElement('canvas'); c.width = Math.floor(v.width); c.height = Math.floor(v.height);
+        c.style.width = Math.floor(v.width / Math.min(2, window.devicePixelRatio || 1)) + 'px'; c.className = 'pdfv-pg'; c.setAttribute('role', 'img'); c.setAttribute('aria-label', 'Halaman ' + i);
+        body.appendChild(c); await page.render({ canvasContext: c.getContext('2d'), viewport: v }).promise;
+        pg.textContent = doc.numPages + ' halaman';
+      }
+    };
+    document.getElementById('pvIn').onclick = () => { scale = Math.min(3, scale + 0.25); gambar(); };
+    document.getElementById('pvOut').onclick = () => { scale = Math.max(0.5, scale - 0.25); gambar(); };
+    document.getElementById('pvPrint').onclick = () => {
+      const cs = Array.from(body.querySelectorAll('canvas')); if (!cs.length) return PP.ui.toast('Kartu belum selesai dimuat.');
+      const d = document.createElement('div'); d.className = 'rk-printroot';
+      cs.forEach(c => { const im = new Image(); im.src = c.toDataURL('image/jpeg', 0.92); im.style.cssText = 'width:100%;display:block;page-break-after:always;break-after:page'; d.appendChild(im); });
+      document.body.appendChild(d); document.body.classList.add('rk-printing');
+      const done = () => { document.body.classList.remove('rk-printing'); d.remove(); window.removeEventListener('afterprint', done); };
+      window.addEventListener('afterprint', done);
+      setTimeout(() => { try { window.print(); } catch (e) { PP.ui.toast('Cetak tidak tersedia di perangkat ini.'); done(); } setTimeout(done, 60000); }, 150);
+    };
+    (async () => {
+      try {
+        const lib = await muatPdfJs();
+        const r = await fetch(PDF); if (!r.ok) throw new Error('HTTP ' + r.status);
+        doc = await lib.getDocument({ data: new Uint8Array(await r.arrayBuffer()) }).promise;
+        await gambar(); if (PP.scrollAssist) PP.scrollAssist(body);
+      } catch (e) { gagal('Tidak bisa memuat PDF.'); }
+    })();
+  }
 
   const lama = PP.screens.presentasi;
   if (lama && !lama.__hub && !PP.screens.presentasi_kelas) PP.screens.presentasi_kelas = lama;
@@ -65,12 +133,20 @@
             ${ubin('lkpd_detektif', '🔍', 'LKPD Detektif', 'Kerja kelompok dengan kartu fisik, nilai langsung, dan presentasi otomatis.', 'linear-gradient(135deg,#9b6be0,#6d3fc0)', 'BARU', 1)}
             ${proyek ? ubin(proyek, '📁', 'LKPD Proyek', 'Lembar kerja proyek kelompok: tes diagnostik, naskah, dan presentasi.', 'linear-gradient(135deg,#43b040,#1fa588)', '', 2) : ''}
           </div>
-          <a class="ph-dl" href="${PDF}" download="Kartu-Detektif-Pythagoras.pdf">
-            <span class="ph-dic">📥</span><span>Media Kartu Detektif (PDF)<small>Unduh dan cetak kartu fisik untuk LKPD Detektif</small></span></a>
+          <div class="ph-dl ph-dlbox" role="group" aria-label="Media Kartu Detektif (PDF)">
+            <span class="ph-dic" aria-hidden="true">📥</span>
+            <span class="ph-dtx"><b>Media Kartu Detektif (PDF)</b><small>Kartu fisik untuk LKPD Detektif. Jika unduhan diblokir di perangkat ini, pakai <b>Lihat di sini</b>.</small></span>
+            <span class="ph-dbtn"><button type="button" class="ph-b view nosfx" id="phView">👁 Lihat di sini</button><button type="button" class="ph-b down nosfx" id="phDown">⬇ Unduh</button><button type="button" class="ph-b open nosfx" id="phOpen">↗ Tab baru</button></span>
+          </div>
         </div>
         <p class="ph-by">Made by Didit Fakhrullah</p>
       </div>`,
-      mount() { /* klik tombol ditangani pendengar [data-go] global di app.js */ }
+      mount(root) {   /* klik ubin ditangani pendengar [data-go] global di app.js; tombol PDF ditangani di sini */
+        const $ = id => root.querySelector(id);
+        $('#phView').onclick = () => bukaPdf();
+        $('#phOpen').onclick = () => { const w = window.open(PDF, '_blank', 'noopener'); if (!w) { PP.ui.toast('Tab baru diblokir perangkat ini. Memakai penampil di dalam game.'); bukaPdf(); } };
+        $('#phDown').onclick = () => unduhPdf();
+      }
     };
   };
   hub.__hub = true;

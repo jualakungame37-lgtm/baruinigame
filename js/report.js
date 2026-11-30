@@ -108,10 +108,57 @@
     '🤔 Bagian mana yang masih sulit, misalnya mencari sisi miring atau sisi siku-siku?',
     '🌍 Di mana kamu bisa memakai Teorema Pythagoras dalam kehidupan sehari-hari? Beri satu contoh.'
   ];
+
+  /* ---------- Perasaan belajar: wajah beranimasi (dipakai Refleksi, Rekap, dan cetak) ---------- */
+  const MOODS = [
+    { k: 'senang', c: 1, n: 'Senang',        msg: 'Hore! Senang sekali kamu menikmati belajar hari ini.', fx: ['✨', '⭐', '💛', '🎉'] },
+    { k: 'biasa',  c: 2, n: 'Biasa saja',    msg: 'Oke, terima kasih sudah jujur. Kita belajar pelan-pelan ya.', fx: ['🙂', '💭', '👍'] },
+    { k: 'kurang', c: 3, n: 'Kurang senang', msg: 'Tidak apa-apa. Tuliskan bagian yang sulit, nanti kita bahas bersama.', fx: ['💧', '☁️', '🫂'] },
+    { k: 'marah',  c: 4, n: 'Marah',         msg: 'Terima kasih sudah jujur. Tarik napas dalam-dalam, kamu sudah berusaha.', fx: ['💢', '🔥', '💨'] }
+  ];
+  const MOOD = k => MOODS.find(m => m.k === k) || null;
+  const E = '#3b2412';
+  const FACE = {
+    senang: `<circle cx="50" cy="52" r="40" fill="#ffd23f" stroke="${E}" stroke-width="4"/>
+      <ellipse cx="29" cy="60" rx="7" ry="4.5" fill="#ff8aa0" opacity=".7"/><ellipse cx="71" cy="60" rx="7" ry="4.5" fill="#ff8aa0" opacity=".7"/>
+      <path class="mf-eye" d="M28 46 Q35 34 42 46 M58 46 Q65 34 72 46" fill="none" stroke="${E}" stroke-width="4.5" stroke-linecap="round"/>
+      <path d="M26 60 Q50 92 74 60 Z" fill="#7a1f1f" stroke="${E}" stroke-width="4" stroke-linejoin="round"/><path d="M36 74 Q50 68 64 74 Q50 84 36 74Z" fill="#ff7b8a"/>`,
+    biasa: `<circle cx="50" cy="52" r="40" fill="#ffe28a" stroke="${E}" stroke-width="4"/>
+      <g class="mf-eye"><circle cx="35" cy="46" r="5" fill="${E}"/><circle cx="65" cy="46" r="5" fill="${E}"/></g>
+      <path d="M33 68 H67" stroke="${E}" stroke-width="4.5" stroke-linecap="round"/>`,
+    kurang: `<circle cx="50" cy="52" r="40" fill="#bcdcff" stroke="${E}" stroke-width="4"/>
+      <path d="M26 38 L43 32 M74 38 L57 32" stroke="${E}" stroke-width="4" stroke-linecap="round"/>
+      <g class="mf-eye"><circle cx="35" cy="48" r="5" fill="${E}"/><circle cx="65" cy="48" r="5" fill="${E}"/></g>
+      <path d="M33 74 Q50 58 67 74" fill="none" stroke="${E}" stroke-width="4.5" stroke-linecap="round"/>
+      <path class="mf-tear" d="M35 56 Q29 66 35 70 Q41 66 35 56Z" fill="#5db6ff" stroke="${E}" stroke-width="2"/>`,
+    marah: `<circle cx="50" cy="52" r="40" fill="#ff6b5e" stroke="${E}" stroke-width="4"/>
+      <path d="M24 36 L44 44 M76 36 L56 44" stroke="${E}" stroke-width="5.5" stroke-linecap="round"/>
+      <g class="mf-eye"><circle cx="36" cy="50" r="5" fill="${E}"/><circle cx="64" cy="50" r="5" fill="${E}"/></g>
+      <path d="M32 76 Q50 62 68 76" fill="none" stroke="${E}" stroke-width="5" stroke-linecap="round"/>
+      <path d="M40 70 L44 75 L48 69 L52 75 L56 69 L60 74" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/>
+      <g class="mf-steam"><path d="M20 20 Q14 12 21 6 M80 20 Q86 12 79 6" fill="none" stroke="#ffffffcc" stroke-width="4" stroke-linecap="round"/></g>`
+  };
+  PP.MOODS = MOODS; PP.moodOf = MOOD;
+  PP.moodFace = (k, cls) => `<svg class="mf mf-${k} ${cls || ''}" viewBox="0 0 100 100" role="img" aria-label="${(MOOD(k) || {}).n || ''}"><g class="mf-body">${FACE[k] || ''}</g></svg>`;
+  const moodTime = t => t ? new Date(t).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }) : '';
+  function moodBurst(btn, m) {
+    const box = document.createElement('span'); box.className = 'mf-burst'; btn.appendChild(box);
+    for (let i = 0; i < 12; i++) {
+      const p = document.createElement('i'), a = (i / 12) * 6.283 + Math.random() * 0.4, d = 60 + Math.random() * 46;
+      p.textContent = m.fx[i % m.fx.length]; p.style.setProperty('--dx', Math.cos(a) * d + 'px'); p.style.setProperty('--dy', Math.sin(a) * d - 18 + 'px'); p.style.animationDelay = (i * 18) + 'ms';
+      box.appendChild(p);
+    }
+    setTimeout(() => box.remove(), 1600);
+  }
+
   PP.screens.refleksi = function () {
     const r = S.data.reflection || { a: ['', '', '', '', ''], date: 0 };
+    const curMood = r.mood && r.mood.k;
     return {
-      html: `<div class="wrap narrow"><div class="panel fill pad"><h2 class="h-title">Refleksi Pembelajaran</h2>
+      html: `<div class="wrap narrow"><div class="panel fill pad rf-panel"><h2 class="h-title">Refleksi Pembelajaran</h2>
+        <section class="rf-mood" aria-labelledby="rfMoodT"><p class="rf-mood-t" id="rfMoodT">Bagaimana perasaanmu belajar Pythagoras hari ini?</p>
+          <div class="rf-moods" role="radiogroup" aria-label="Perasaan belajar">${MOODS.map(m => `<button type="button" class="rf-mbtn mb-${m.k} ${curMood === m.k ? 'on' : ''}" role="radio" aria-checked="${curMood === m.k}" data-m="${m.k}">${PP.moodFace(m.k)}<b>${m.n}</b></button>`).join('')}</div>
+          <p class="rf-mood-msg" id="rfMoodMsg" role="status" aria-live="polite">${curMood ? MOOD(curMood).msg + ' <span class="rf-saved">✔ Tersimpan di Rekap Nilai</span>' : 'Ketuk salah satu wajah. Pilihanmu langsung tersimpan.'}</p></section>
         <p class="small" style="margin:0 0 4px">Ceritakan dengan kata-katamu sendiri. Tidak ada jawaban yang salah di sini.</p>
         <form id="rfForm" style="flex:1;min-height:0;display:flex;flex-direction:column">
         <div class="rv-head"><span class="pill" id="rfPos"></span><div class="dots" id="rfDots"></div></div>
@@ -121,6 +168,18 @@
         <div class="row between" style="margin:2px 0 0"><button class="btn sm" type="button" id="rfPrev">◀</button><button class="btn green" type="submit">Simpan</button><button class="btn sm" type="button" id="rfNext">▶</button></div></form></div></div>`,
       mount(root) {
         let qi = 0;
+        const claim = rr => { if (rr.awarded || rr.date) return; rr.awarded = true; S.award('reflect'); S.addXP(15, true); };
+        PP.$('.rf-moods', root).addEventListener('click', e => {
+          const btn = e.target.closest('.rf-mbtn'); if (!btn) return;
+          const k = btn.dataset.m, m = MOOD(k);
+          const rr = S.data.reflection || { a: ['', '', '', '', ''], date: 0 };
+          rr.mood = { k, c: m.c, t: Date.now() }; claim(rr); S.data.reflection = rr; S.save();   // otomatis tercatat di Rekap Nilai
+          PP.$$('.rf-mbtn', root).forEach(x => { const on = x === btn; x.classList.toggle('on', on); x.setAttribute('aria-checked', on); x.classList.remove('pop'); });
+          void btn.offsetWidth; btn.classList.add('pop'); moodBurst(btn, m);
+          PP.$('#rfMoodMsg', root).innerHTML = m.msg + ' <span class="rf-saved">✔ Tersimpan di Rekap Nilai</span>';
+          try { A.sfx(k === 'senang' ? 'star' : k === 'marah' ? 'wrong' : 'click'); } catch (x) { }
+          PP.ui.toast('Perasaanmu tercatat: ' + m.n);
+        });
         const draw = () => {
           PP.$$('.rf-q', root).forEach((l, i) => l.hidden = i !== qi);
           PP.$('#rfPos', root).textContent = 'Pertanyaan ' + (qi + 1) + ' / ' + RQ.length;
@@ -134,8 +193,7 @@
           const a = RQ.map((_, i) => PP.$('#rf' + i, root).value.trim());
           if (!a.some(Boolean)) { PP.$('#rfErr', root).hidden = false; return; }
           PP.$('#rfErr', root).hidden = true;
-          const first = !S.data.reflection; S.data.reflection = { a, date: Date.now() }; S.save();
-          if (first) { S.award('reflect'); S.addXP(15, true); }
+          const rr = S.data.reflection || {}; claim(rr); S.data.reflection = { a, date: Date.now(), mood: rr.mood || null, awarded: true }; S.save();
           PP.$('#rfDate', root).textContent = 'Terakhir disimpan: ' + new Date().toLocaleString('id-ID');
           PP.ui.toast('Refleksi tersimpan. Terima kasih!'); A.sfx('correct');
         });
@@ -162,6 +220,7 @@
     add('Game', 'Skor terbaik', 'Bintang', 'Jumlah main', 'Benar', 'Salah');
     ['A', 'B', 'C', 'D'].forEach(k => { const g = d.games[k]; add(GN[k], g ? g.best : 0, g ? g.stars : 0, g ? g.plays : 0, g ? g.correct : 0, g ? g.wrong : 0); }); add();
     add('Kuis', 'Nilai terbaik', 'Benar', 'Salah', 'Kosong', 'Percobaan'); add('Kuis Interaktif', q ? q.score : '-', q ? q.correct : '-', q ? q.wrong : '-', q ? q.blank : '-', d.quiz.attempts); add();
+    add('Refleksi', 'Perasaan belajar', 'Dipilih pada'); add('Refleksi', d.reflection && d.reflection.mood && MOOD(d.reflection.mood.k) ? MOOD(d.reflection.mood.k).n : 'Belum dipilih', d.reflection && d.reflection.mood ? moodTime(d.reflection.mood.t) : '-'); add();
     add('Lencana', 'Diperoleh'); PP.BADGES.forEach(b => add(b.name, d.badges[b.id] ? 'Ya' : 'Belum'));
     return rows.join('\r\n');
   }
@@ -194,7 +253,7 @@
         ${q ? `<div class="tbl-wrap"><table class="tbl"><tbody><tr><td>Nilai terbaik</td><td><b>${q.score}</b> (${S.predikat(q.score).t})</td></tr><tr><td>Benar / Salah / Kosong</td><td>${q.correct} / ${q.wrong} / ${q.blank}</td></tr><tr><td>Jumlah percobaan</td><td>${d.quiz.attempts}</td></tr></tbody></table></div>` : '<p class="muted">Kuis belum dikerjakan. <button class="btn sm green" data-go="kuis">Kerjakan Kuis</button></p>'}`,
       'Lencana': `<h3 class="h-sub">Lencana (${Object.keys(d.badges).length}/${PP.BADGES.length})</h3>
         <div class="badges">${PP.BADGES.map(b => `<div class="badge ${d.badges[b.id] ? 'got' : ''}" title="${b.desc}">${PP.img(b.icon)}<b>${b.name}</b><span>${b.desc}</span></div>`).join('')}</div>`,
-      'Refleksi': d.reflection ? `<h3 class="h-sub">Refleksi</h3><ol class="small">${RQ.map((x, i) => `<li><b>${x}</b><br>${PP.esc(d.reflection.a[i]) || '-'}</li>`).join('')}</ol>` : '<p class="muted">Refleksi belum diisi. <button class="btn sm green" data-go="refleksi">Isi Refleksi</button></p>'
+      'Refleksi': d.reflection ? `<h3 class="h-sub">Refleksi</h3>${d.reflection.mood && MOOD(d.reflection.mood.k) ? `<div class="rp-mood">${PP.moodFace(d.reflection.mood.k, 'still')}<div><b>Perasaan belajar: ${MOOD(d.reflection.mood.k).n}</b><span class="small muted">Dipilih ${moodTime(d.reflection.mood.t)}</span></div></div>` : '<p class="small muted">Perasaan belajar belum dipilih.</p>'}<ol class="small">${RQ.map((x, i) => `<li><b>${x}</b><br>${PP.esc((d.reflection.a || [])[i]) || '-'}</li>`).join('')}</ol>` : '<p class="muted">Refleksi belum diisi. <button class="btn sm green" data-go="refleksi">Isi Refleksi</button></p>'
     };
     const names = Object.keys(panes);
     return {

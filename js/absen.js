@@ -6,11 +6,15 @@
   const KEY = 'pp_absen_v1', ST = { H: 'Hadir', I: 'Izin', S: 'Sakit', A: 'Alpa' };
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+  /* Tautan absen BAWAAN (permanen, tertanam di kode): dipakai otomatis oleh semua perangkat.
+     Guru lain cukup menempel tautannya sendiri lalu Simpan; tautan itu hanya berlaku di perangkatnya. */
+  const DEFAULT_LINK = 'https://script.google.com/macros/s/AKfycbxr2wZCcCBtZi5X40w2yT5Q9Q9GCQ_sxIc7nNkSDUFvFWggqR-tCzSrdVUmCSq_kfpH/exec';
   let D = { tab: 'manual', link: '', kelas: '', siswa: [], rekam: {} };
   const KELAS = []; [7, 8, 9].forEach(g => 'ABCDEFGHIJ'.split('').forEach(r => KELAS.push(g + r)));
   const kelasLabel = k => k ? 'Kelas ' + k.slice(0, 1) + ' ' + k.slice(1) : 'Pilih kelas';
   try { Object.assign(D, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(D)); } catch (e) { PP.ui.toast('Penyimpanan penuh atau diblokir.'); } };
+  const eff = () => D.link || DEFAULT_LINK, isDef = () => !D.link || D.link === DEFAULT_LINK;
   const uid = () => 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   const okUrl = u => { try { const x = new URL(u); return x.protocol === 'https:' || x.protocol === 'http:'; } catch (e) { return false; } };
   D.kelas = String(D.kelas || '').replace(/\s+/g, '').toUpperCase(); if (KELAS.indexOf(D.kelas) < 0) D.kelas = '';
@@ -73,13 +77,14 @@
           stops.push(C().watch(pRos(k), v => { if (D.kelas !== k) return; D.siswa = rosterArr(v); save(); if (!editing) drawList(); }, 4000));
           stops.push(C().watch(pRec(d, k), v => { if (D.kelas !== k || date !== d) return; D.rekam[d] = v && typeof v === 'object' ? v : {}; save(); if (!editing) drawList(); }, 3000));
         };
-        const linkTab = () => `<p class="small" style="margin:0">Sudah punya absen sendiri (Google Form, Spreadsheet, dll)? Tempel tautannya, simpan, lalu buka kapan saja dengan satu tombol.</p>
-          <label class="ab-f col">Tautan absen saya<input id="abLink" type="url" inputmode="url" placeholder="https://..." value="${esc(D.link)}"></label>
-          <div class="row"><button class="btn green" id="abSaveLink">Simpan Tautan</button>${D.link ? '<button class="btn" id="abDelLink">Hapus</button>' : ''}</div>
-          <div class="row center">${D.link ? `<a class="btn gold xl" id="abOpen" href="${esc(D.link)}" target="_blank" rel="noopener noreferrer">Buka Absen Saya</a>` : '<button class="btn gold xl" disabled>Buka Absen Saya</button>'}</div>
-          ${D.link ? '<div class="row center"><button class="btn sm blue" id="abEmbed">Tampilkan di sini</button></div><div id="abFrame"></div>' : ''}
-          <p class="small ab-note">Tautan tersimpan di perangkat ini. Sebagian situs (termasuk Google Form) tidak mau ditampilkan di dalam game; jika kosong, gunakan tombol Buka Absen Saya.</p>`;
-        const guruOnly = f => (...a) => { if (!GR()) return PPGuru.login(ok => ok && f(...a)); f(...a); };
+        const linkTab = () => `<p class="small" style="margin:0">Absen online siap dipakai. Guru lain yang punya absen sendiri (Google Form, Spreadsheet, Apps Script) cukup <b>tempel tautannya</b> lalu simpan.</p>
+          <p class="ab-src ${isDef() ? 'def' : 'own'}">${isDef() ? '✅ Memakai tautan absen bawaan aplikasi' : '🔗 Memakai tautan milik Anda (tersimpan di perangkat ini)'}</p>
+          <label class="ab-f col">Tautan absen saya<input id="abLink" type="url" inputmode="url" placeholder="https://..." value="${esc(eff())}" autocomplete="off" spellcheck="false"></label>
+          <div class="row"><button class="btn green" id="abSaveLink">Simpan Tautan</button>${isDef() ? '' : '<button class="btn" id="abDelLink">Kembali ke tautan bawaan</button>'}</div>
+          <div class="row center"><a class="btn gold xl" id="abOpen" href="${esc(eff())}" target="_blank" rel="noopener noreferrer">Buka Absen Saya</a></div>
+          <div class="row center"><button class="btn sm blue" id="abEmbed">Tampilkan di sini</button></div><div id="abFrame"></div>
+          <p class="small ab-note">Tautan milik Anda tersimpan di perangkat ini saja. Jika halaman absen tidak tampil di dalam game, gunakan tombol Buka Absen Saya.</p>`;
+        const guruOnly = f => (...a) => { if (!GR()) return PPGuru.login(ok => ok && f(...a), 'mengabsen atau mengubah data siswa'); f(...a); };
         const dl = (name, text) => { const blob = new Blob(['﻿' + text], { type: 'text/csv' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); };
         const wire = () => {
           PP.$$('[data-tab]', box).forEach(b => b.onclick = () => { D.tab = b.dataset.tab; save(); stops.forEach(f => f()); stops = []; draw(); });
@@ -99,9 +104,9 @@
             };
             box.onsubmit = e => { if (e.target.id !== 'abAdd') return; e.preventDefault(); if (!GR()) return; const names = g('#abName').value.split(/[\n,;]+/).map(x => x.trim().slice(0, 40)).filter(Boolean); if (!names.length) return; if (D.siswa.length + names.length > 60) return PP.ui.toast('Satu kelas maksimal 60 siswa.'); const o = Date.now(), obj = {}; names.forEach((n, i) => { const id = uid(); obj[id] = { n, o: o + i }; D.siswa.push({ id, nama: n, o: o + i }); }); save(); drawList(); g('#abName').value = ''; C().patch(pRos(D.kelas), obj).then(ok => { if (!ok) PP.ui.toast('Belum tersimpan di server.'); }); };
           } else {
-            g('#abSaveLink').onclick = () => { const v = g('#abLink').value.trim(); if (!okUrl(v)) return PP.ui.toast('Tautan harus diawali https://'); D.link = v; save(); PP.ui.toast('Tautan disimpan.'); draw(); };
-            if (g('#abDelLink')) g('#abDelLink').onclick = () => PP.ui.confirm('Hapus tautan absen tersimpan?', 'Ya, hapus', () => { D.link = ''; save(); draw(); });
-            if (g('#abEmbed')) g('#abEmbed').onclick = () => { const f = document.createElement('iframe'); f.className = 'ab-frame'; f.src = D.link; f.title = 'Absen saya'; f.referrerPolicy = 'no-referrer'; f.setAttribute('sandbox', 'allow-scripts allow-forms allow-same-origin allow-popups'); g('#abFrame').replaceChildren(f); };
+            g('#abSaveLink').onclick = () => { const v = g('#abLink').value.trim(); if (!okUrl(v)) return PP.ui.toast('Tautan harus diawali https://'); D.link = v === DEFAULT_LINK ? '' : v; save(); PP.ui.toast(D.link ? 'Tautan Anda disimpan.' : 'Memakai tautan bawaan.'); draw(); };
+            if (g('#abDelLink')) g('#abDelLink').onclick = () => PP.ui.confirm('Kembali memakai tautan absen bawaan aplikasi? Tautan milik Anda akan dihapus dari perangkat ini.', 'Ya, kembali', () => { D.link = ''; save(); PP.ui.toast('Memakai tautan bawaan.'); draw(); });
+            if (g('#abEmbed')) g('#abEmbed').onclick = () => { const f = document.createElement('iframe'); f.className = 'ab-frame'; f.src = eff(); f.title = 'Absen saya'; f.referrerPolicy = 'no-referrer'; f.setAttribute('sandbox', 'allow-scripts allow-forms allow-same-origin allow-popups'); g('#abFrame').replaceChildren(f); };
           }
         };
         unC = PPGuru.onChange(() => { if (D.tab === 'manual') { drawList(); drawTools(); } });
