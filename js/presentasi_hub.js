@@ -76,6 +76,8 @@
     })();
   }
 
+  PP.pdfKartu = { unduh: unduhPdf, lihat: bukaPdf };   // dipakai juga oleh layar LKPD (iframe)
+
   const lama = PP.screens.presentasi;
   if (lama && !lama.__hub && !PP.screens.presentasi_kelas) PP.screens.presentasi_kelas = lama;
 
