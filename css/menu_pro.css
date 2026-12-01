@@ -20,6 +20,9 @@
 /* Kartu berwarna terang (kuning/oranye) memakai teks gelap: bayangan harus terang agar tidak kabur */
 .c9 b, .c11 b { text-shadow: 0 1px 0 rgba(255,255,255,.6) !important; }
 
+/* Tombol Keluar Game di splash: kontras jelas di atas latar apa pun */
+.sp-exit { background: rgba(58,36,24,.78) !important; color: #fff !important; border: 2px solid rgba(255,255,255,.4) !important; text-shadow: 0 1px 0 rgba(0,0,0,.5); }
+
 /* ---------- 2. HUD (bilah atas) ---------- */
 #hud > * { flex-shrink: 0; }
 #hud .hud-title { flex: 1 1 auto; flex-shrink: 1; min-width: 0; }
@@ -130,6 +133,75 @@
     overflow-wrap: break-word; word-break: normal; hyphens: none;
   }
   #hud { padding-right: 62px; }
+}
+
+
+/* ==========================================================================
+   SPLASH (layar awal) — HP tegak
+   Masalah: isi lebih tinggi dari layar (logo terpotong di atas, tombol Keluar
+   tertimpa), tombol Simpan keluar dari kotak, teks sambutan menimpa tombol,
+   dua watermark bertumpuk, 5 tombol kecil tersusun 2+2+1.
+   ========================================================================== */
+@media (max-width: 599px) and (max-aspect-ratio: 1/1) {
+  .splash { justify-content: flex-start; padding-bottom: 6px; }
+  .sp-main { width: 100%; gap: 8px !important; padding: 10px 12px 0 !important; }
+
+  /* Logo: dibatasi tinggi layar supaya semua isi muat */
+  .logo-img { width: min(86vw, 330px, 30vh * 1.677) !important; }
+
+  .sp-sub {
+    font: 800 .8rem/1.2 'Nunito', system-ui, sans-serif !important; letter-spacing: .02em;
+    text-shadow: 0 2px 0 rgba(58,36,24,.85), 0 0 8px rgba(0,0,0,.45) !important; padding: 0 6px;
+  }
+  .sp-room-box { display: block !important; }        /* kode ruang wajib tetap terlihat, juga di HP pendek */
+  .sp-sub { display: block !important; }
+  .speech { display: none !important; }              /* gelembung bicara menumpuk; maskot burung hantu tetap */
+  .sp-owl { top: 2% !important; width: 40px !important; animation-name: flyby-top !important; z-index: 3; }
+  @keyframes flyby-top { from { left: 3%; top: 1.5%; } to { left: 84%; top: 4%; } }
+
+  /* Kotak kode ruang: ringkas, Simpan tidak keluar kotak */
+  .sp-room-box { max-width: min(340px, 92vw) !important; padding: 7px 10px 8px !important; border-radius: 14px; }
+  .sp-room-label { font: 900 .76rem 'Nunito', system-ui, sans-serif !important; margin-bottom: 4px !important; }
+  .sp-room-row { gap: 6px; }
+  .sp-room-input { min-width: 0; width: 100%; height: 38px !important; font-size: .95rem !important; letter-spacing: .06em !important; }
+  .sp-room-input::placeholder { font-size: .72rem; letter-spacing: 0; text-transform: none; font-weight: 700; }
+  #spRoomSave { flex: none; min-height: 38px; padding: 0 12px !important; font: 900 .82rem 'Nunito', system-ui, sans-serif !important; white-space: nowrap; }
+  .sp-room-hint { font-size: .66rem !important; line-height: 1.25; margin-top: 4px !important; }
+
+  /* Tombol utama + 5 tombol kecil dalam satu baris */
+  .sp-btns { width: 100%; gap: 8px !important; margin-top: 2px !important; }
+  .sp-btns .btn.xl { width: min(92vw, 340px); min-height: 54px; font: 900 1.12rem 'Nunito', system-ui, sans-serif !important; letter-spacing: .03em; }
+  .sp-mini { display: grid !important; grid-template-columns: repeat(5, minmax(0, 1fr)) !important; gap: 6px !important; width: min(94vw, 350px) !important; }
+  .sp-mini .btn {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    min-height: 60px !important; padding: 4px 2px !important; text-align: center;
+    font: 900 .62rem/1.1 'Nunito', system-ui, sans-serif !important; letter-spacing: 0; white-space: normal;
+    overflow-wrap: normal; word-break: normal;
+  }
+  .sp-mini .btn .bi { width: 26px !important; height: 26px !important; }
+  .sp-exit { background: rgba(58,36,24,.78) !important; color: #fff !important; border: 2px solid rgba(255,255,255,.4) !important; text-shadow: 0 1px 0 rgba(0,0,0,.5); margin-top: 2px !important; padding: 5px 16px !important; font: 800 .78rem 'Nunito', system-ui, sans-serif !important; min-height: 32px; }
+
+  /* Sambutan: masuk alur layout (tidak menimpa tombol), satu baris */
+  .sp-hello {
+    position: relative !important; left: auto !important; right: auto !important; bottom: auto !important;
+    margin: 6px 0 14px !important; padding: 0 8px !important; font-size: .7rem !important;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;
+  }
+  .sp-watermark { display: none; }                   /* sudah ada watermark #wm di kiri bawah */
+
+  /* Hint musik & tombol baca-nyaring: pindah dari area logo/tombol */
+  #audioHint {
+    top: auto !important; bottom: 54px !important; right: auto !important; left: 50% !important;
+    transform: translateX(-50%); max-width: 88vw; width: max-content; text-align: center; font-size: .78rem !important; padding: 5px 12px !important;
+  }
+  body[data-screen=splash] #a11yRead { left: auto !important; right: 8px; bottom: 10px !important; transform: scale(.8); transform-origin: right bottom; }
+}
+
+@media (max-width: 599px) and (max-aspect-ratio: 1/1) and (max-height: 620px) {
+  .logo-img { width: min(78vw, 300px, 22vh * 1.677) !important; }
+  .sp-main { gap: 5px !important; padding-top: 6px !important; }
+  .sp-room-hint { display: none; }
+  .sp-sub { font-size: .72rem !important; }
 }
 
 /* ---------- 4. Hormati "kurangi gerak" ---------- */
