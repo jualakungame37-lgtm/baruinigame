@@ -300,11 +300,11 @@
           <div class="sp-btns">
             <button class="btn xl green pulse" data-act="start"><span class="tri">▶</span> MULAI PETUALANGAN</button>
             <div class="sp-mini">
-              <button class="btn blue" data-act="show-panduan">📖 Panduan</button>
-              <button class="btn purple" data-go="profil"><img class="bi" src="assets/img/new/m_bag.png" alt=""> Profil</button>
-              <button class="btn gold" data-go="nilai"><img class="bi" src="assets/img/new/ic_trophy.png" alt=""> Prestasi</button>
-              <button class="btn teal" data-act="show-online">👥 Pemain Online</button>
-              <button class="btn red" data-act="audio-toggle"><img class="bi" src="assets/img/new/ic_gear.png" alt=""> Suara</button>
+              <button class="btn blue" data-act="show-panduan">Panduan</button>
+              <button class="btn purple" data-go="profil">Profil</button>
+              <button class="btn gold" data-go="nilai">Prestasi</button>
+              <button class="btn teal" data-act="show-online">Pemain Online</button>
+              <button class="btn red" data-act="audio-toggle">Suara</button>
             </div>
             <button class="btn sp-exit" data-act="exit-game">✕ Keluar Game</button>
           </div>
