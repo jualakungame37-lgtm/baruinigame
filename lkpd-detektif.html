@@ -464,4 +464,15 @@ function endView(){if(!VIEW)return;VIEW=false;clearInterval(T);$("pl").style.dis
 try{if(window.parent&&window.parent!==window&&window.parent.PPGuru&&(window.parent.PPGuru.isTeacher&&window.parent.PPGuru.isTeacher()||window.parent.PPGuru.isGuru()))showGpr(true)}catch(e){}
 if(!ISG)showGpr(false);gprVis();
 
-</script></body></html>
+</script><script>
+/* Tombol PDF: tautan unduh biasa gagal saat offline, jadi di dalam game dipakai pengunduh dan penampil milik game. */
+document.addEventListener("click",function(e){
+ const a=e.target.closest&&e.target.closest('a[href^="kartu-detektif-pythagoras.pdf"]');if(!a)return;
+ let P=null;try{P=window.parent!==window&&window.parent.PP&&window.parent.PP.pdfKartu}catch(x){}
+ if(P){e.preventDefault();a.hasAttribute("download")?P.unduh():P.lihat();return}
+ if(!a.hasAttribute("download"))return;
+ e.preventDefault();
+ fetch("kartu-detektif-pythagoras.pdf").then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>{const l=document.createElement("a");l.href=URL.createObjectURL(new Blob([b],{type:"application/pdf"}));l.download="Kartu-Detektif-Pythagoras.pdf";document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(l.href),8000)}).catch(()=>{location.href="kartu-detektif-pythagoras.pdf"});
+});
+</script>
+</body></html>
