@@ -120,13 +120,15 @@
           const L = activeLink();
           root.innerHTML = `${head('3D Nyata', 'home', 'Belajar Pythagoras dengan objek 3D sungguhan.')}
             <div class="x3-stage"><div class="x3-scene" id="x3Scene"></div>
-              <div class="x3-run"><p class="small x3-cap">${esc(L.t)}${L.def ? ' (bawaan)' : ''}<br><span class="muted">${esc(host(L.u))}</span></p>
+              <div class="x3-run"><p class="small x3-cap">${esc(L.t)}${L.def ? ' (bawaan)' : ''}${hostLine(L)}</p>
                 <a class="btn gold xl x3-jalan" id="x3Run" href="${esc(L.u)}" target="_blank" rel="noopener noreferrer">▶ Jalankan 3D Nyata</a>
                 <p class="small muted x3-hint">Terbuka di tab baru (Assembler Edu tidak bisa ditampilkan di dalam game).</p></div></div>
             <div class="x3-nav"><button class="x3-nb" data-v="3dlink"><img class="px" src="assets/lomba/ikon/ikon_topik.png" alt=""><b>Atur Tautan</b><span>Simpan & pilih link</span></button><button class="x3-nb" data-v="3dqr"><img class="px" src="assets/lomba/ikon/ikon_pratinjau.png" alt=""><b>Kode QR AR</b><span>Objek 3D Augmented Reality</span></button><button class="x3-nb" data-v="3dhelp"><img class="px" src="assets/lomba/ikon/ikon_tahukah_kamu.png" alt=""><b>Panduan</b><span>Cara memakai</span></button></div>`;
           stops.push(scene3d(PP.$('#x3Scene', root), { s: mqLand() ? 13 : 17 }));
-          stops.push(C().watch('eks3d/links', v => { links = lArr(v); const a = activeLink(), r = PP.$('#x3Run', root); if (r) { r.href = a.u; const c = PP.$('.x3-cap', root); if (c) c.innerHTML = `${esc(a.t)}${a.def ? ' (bawaan)' : ''}<br><span class="muted">${esc(host(a.u))}</span>`; } }, 5000));
+          stops.push(C().watch('eks3d/links', v => { links = lArr(v); const a = activeLink(), r = PP.$('#x3Run', root); if (r) { r.href = a.u; const c = PP.$('.x3-cap', root); if (c) c.innerHTML = `${esc(a.t)}${a.def ? ' (bawaan)' : ''}${hostLine(a)}`; } }, 5000));
         };
+        /* alamat situs hanya ditampilkan bila berbeda dari judul tautan */
+        const hostLine = l => String(l.t).trim().toLowerCase() === String(host(l.u)).toLowerCase() ? '' : `<span class="x3-host">${esc(host(l.u))}</span>`;
         const lArr = v => Object.keys(v || {}).filter(k => v[k] && okUrl(v[k].u)).map(k => Object.assign({ id: k }, v[k])).sort((a, b) => (+a.ts || 0) - (+b.ts || 0));
 
         /* ----- atur tautan ----- */

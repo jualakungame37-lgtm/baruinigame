@@ -53,7 +53,7 @@
     d.addEventListener('pointerdown', e => { if (d.dataset.col) { e.stopPropagation(); e.preventDefault(); d.style.transform = ''; delete d.dataset.col; arm(); } else arm(); }, true);
     d._ah = { col }; setTimeout(col, 1200);
   }
-  const tampil = () => { const h = $('#jba-host'); if (h && !(window.PP && PP.alatOpen)) h.style.display = /^(splash|profil|petunjuk)$/.test(route()) ? 'none' : ''; };
+  const tampil = () => { const h = $('#jba-host'); if (h && !(window.PP && PP.alatOpen)) h.style.display = /^(splash|profil|petunjuk|integrasi)$/.test(route()) || $('#app .x3-stage') ? 'none' : ''; };
   function pasangKartu() {
     const side = $('.hub-side'); if (!side || $('.jba-slot', side) || !JBAlat._siap) return;
     const w = document.createElement('div'); w.className = 'jba-slot'; side.appendChild(w); JBAlat.pasangKartuMenu(w);
