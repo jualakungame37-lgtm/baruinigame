@@ -210,6 +210,7 @@
     let t0 = 0, t1 = 0;
     canvas.addEventListener('touchstart',  e => { if (e.touches.length === 1) { isDrag = true; lastX = e.touches[0].clientX; lastY = e.touches[0].clientY; } if (e.touches.length === 2) { t0 = 0; t1 = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); } }, { passive: true });
     canvas.addEventListener('touchend',    () => isDrag = false, { passive: true });
+    canvas.addEventListener('touchcancel', () => isDrag = false, { passive: true });
     canvas.addEventListener('touchmove',   e => {
       if (e.touches.length === 1 && isDrag) {
         rotY += (e.touches[0].clientX - lastX) * 0.012;
@@ -269,7 +270,7 @@
 
     const hint = document.createElement('div');
     hint.style.cssText = 'position:absolute;bottom:38px;left:10px;color:rgba(255,255,255,.5);font:11px sans-serif;pointer-events:none;';
-    hint.textContent = 'Seret untuk memutar · Scroll/cubit untuk zoom';
+    hint.textContent = 'Geser ke samping untuk memutar · Cubit untuk zoom';
     container.appendChild(hint);
 
     const wm = document.createElement('div');
@@ -278,7 +279,7 @@
     container.appendChild(wm);
 
     const canvas = document.createElement('canvas');
-    canvas.style.cssText = 'display:block;width:100%;height:100%;border-radius:12px;cursor:grab;';
+    canvas.style.cssText = 'display:block;width:100%;height:100%;border-radius:12px;cursor:grab;touch-action:pan-y;';
     container.insertBefore(canvas, container.firstChild);
 
     const inst = initScene(canvas, container, opts);
@@ -296,13 +297,13 @@
         </div>
         <div class="panel pad" style="margin-top:8px">
           <!-- Canvas Three.js -->
-          <div id="r3d-canvas-wrap" style="position:relative;border-radius:12px;overflow:hidden;background:#1a1a2e;min-height:320px;">
+          <div id="r3d-canvas-wrap" style="position:relative;border-radius:12px;overflow:hidden;background:#1a1a2e;min-height:220px;">
             <div id="r3d-loading" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;">
               ⏳ Memuat model 3D…
             </div>
           </div>
           <!-- Info sisi -->
-          <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
+          <div class="r3d-tags">
             <div class="r3d-tag" style="background:#1d4ed8;color:#fff;border-radius:8px;padding:6px 14px;font:bold 13px sans-serif;">
               🔵 a = 5 cm (tegak)
             </div>
@@ -326,14 +327,11 @@
             </div>
           </div>
           <!-- Tombol navigasi -->
-          <div class="row" style="margin-top:12px;gap:8px;flex-wrap:wrap;">
+          <div class="row r3d-nav">
             <button class="btn green sm" data-go="materi">📖 Materi</button>
             <button class="btn blue sm" data-go="eksplorasi">🔍 Eksplorasi</button>
             <button class="btn" data-go="lomba">🏆 Rekap</button>
             <button class="btn" data-act="back">← Kembali</button>
-          </div>
-          <div style="text-align:right;margin-top:8px;color:var(--muted,#888);font-size:11px;">
-            Made by Didit Fakhrullah
           </div>
         </div>
       </div>`,
@@ -343,7 +341,8 @@
         loadThree(function (err) {
           if (err) { loading.textContent = '⚠ Model 3D tidak dapat dimuat. Periksa koneksi internet.'; return; }
           loading.remove();
-          embed(wrap, { height: 340, showReset: true });
+          /* tinggi model mengikuti layar agar isi di bawahnya tetap terlihat */
+          embed(wrap, { height: Math.round(Math.max(220, Math.min(340, window.innerHeight * 0.38))), showReset: true });
         });
       }
     };
