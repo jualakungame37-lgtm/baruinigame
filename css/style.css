@@ -2150,3 +2150,41 @@ body:has(#app .x3-stage) #jba-host { display: none !important; }
   .x3 .x3-hint { display: none; }
   .x3 .x3-nb { min-height: 58px; }
 }
+
+/* ===== Perbaikan HP: Rangka Atap 3D (satu halaman, bisa digulir) ===== */
+#app.scr-rangka3d > .wrap { overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; touch-action: pan-y; -webkit-overflow-scrolling: touch; padding-bottom: 64px; }
+#app.scr-rangka3d > .wrap > * { flex: 0 0 auto; }
+.r3d-tags { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
+.r3d-tags .r3d-tag { display: flex; align-items: center; justify-content: center; text-align: center; padding: 6px 4px !important; font-size: 12px !important; line-height: 1.3; }
+.r3d-nav { display: grid !important; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+.r3d-nav .btn { min-width: 0; }
+
+/* ===== Perbaikan HP: Presentasi Kelas (pas selebar layar, ringkas) =====
+   Awalan #app agar menang atas CSS bawaan presentasi_pro.js */
+#app .ppx-wrap { width: calc(100% - 12px); max-width: 1000px; min-width: 0; min-height: 0; max-height: calc(100% - 8px); align-self: center; margin: 4px auto; padding-bottom: 64px; }
+@media (max-width: 600px), (max-height: 520px) {
+  #app .ppx-wrap { padding-left: 8px; padding-right: 8px; border-radius: 14px; }
+  #app .ppx-top { position: static; flex-wrap: nowrap; gap: 6px; padding: 8px 0 6px; }
+  #app .ppx-ttl { min-width: 0; flex-wrap: wrap; gap: 2px 6px; }
+  #app .ppx-ttl b { font-size: 14px; }
+  #app .ppx-cnt { font-size: 10.5px; padding: 1px 8px; }
+  #app .ppx-go { flex: none; padding: 7px 10px; font-size: 12px; border-radius: 10px; }
+  #app .ppx-tabs, #app .ppx-flt, #app .ppx-bar { margin: 6px 0; gap: 6px; }
+  #app .ppx-tabs button { padding: 5px; font-size: 12px; }
+  #app .ppx-flt { flex-wrap: wrap; }
+  #app .ppx-flt select { flex: 1 1 120px; padding: 5px 6px; font-size: 12px; }
+  #app .ppx-chip { padding: 5px 8px; font-size: 11.5px; }
+  #app .ppx-btn { min-width: 0; padding: 7px 4px; font-size: 12px; }
+  #app .ppx-btn small { display: none; }
+  #app .ppx-grid { gap: 8px; padding: 0; }
+  #app .ppx-card { display: flex; flex-direction: column; min-width: 0; }
+  #app .ppx-th img { object-fit: contain; }
+  #app .ppx-meta { padding: 5px 7px 2px; }
+  #app .ppx-meta b { font-size: 11.5px; }
+  #app .ppx-meta small { font-size: 10px; }
+  #app .ppx-act { position: static; justify-content: flex-end; margin-top: auto; padding: 0 5px 5px; }
+  #app .ppx-act:empty { display: none; }
+}
+@media (max-width: 600px) {
+  #app .ppx-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
