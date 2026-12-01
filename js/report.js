@@ -160,12 +160,12 @@
           <div class="rf-moods" role="radiogroup" aria-label="Perasaan belajar">${MOODS.map(m => `<button type="button" class="rf-mbtn mb-${m.k} ${curMood === m.k ? 'on' : ''}" role="radio" aria-checked="${curMood === m.k}" data-m="${m.k}">${PP.moodFace(m.k)}<b>${m.n}</b></button>`).join('')}</div>
           <p class="rf-mood-msg" id="rfMoodMsg" role="status" aria-live="polite">${curMood ? MOOD(curMood).msg + ' <span class="rf-saved">✔ Tersimpan di Rekap Nilai</span>' : 'Ketuk salah satu wajah. Pilihanmu langsung tersimpan.'}</p></section>
         <p class="small" style="margin:0 0 4px">Ceritakan dengan kata-katamu sendiri. Tidak ada jawaban yang salah di sini.</p>
-        <form id="rfForm" style="flex:1;min-height:0;display:flex;flex-direction:column">
+        <form id="rfForm" class="rf-form">
         <div class="rv-head"><span class="pill" id="rfPos"></span><div class="dots" id="rfDots"></div></div>
-        <div style="flex:1;min-height:0;display:flex;flex-direction:column">${RQ.map((q, i) => `<label class="fld rf-q" data-q="${i}" style="flex:1;min-height:0">${i + 1}. ${q}<textarea id="rf${i}" maxlength="600" style="flex:1;min-height:60px" placeholder="Tulis jawabanmu di sini">${PP.esc(r.a[i])}</textarea></label>`).join('')}</div>
+        <div class="rf-qs">${RQ.map((q, i) => `<label class="fld rf-q" data-q="${i}"><span class="rf-qt">${i + 1}. ${q}</span><textarea id="rf${i}" class="rf-ta" maxlength="600" placeholder="Tulis jawabanmu di sini">${PP.esc(r.a[i])}</textarea></label>`).join('')}</div>
         <p class="err" id="rfErr" hidden>Isi minimal satu jawaban sebelum menyimpan.</p>
-        <p class="small muted" id="rfDate" style="margin:2px 0">${r.date ? 'Terakhir disimpan: ' + new Date(r.date).toLocaleString('id-ID') : 'Belum pernah disimpan.'}</p>
-        <div class="row between" style="margin:2px 0 0"><button class="btn sm" type="button" id="rfPrev">◀</button><button class="btn green" type="submit">Simpan</button><button class="btn sm" type="button" id="rfNext">▶</button></div></form></div></div>`,
+        <p class="small muted rf-date" id="rfDate">${r.auto && r.auto > (r.date || 0) ? 'Tersimpan otomatis: ' + new Date(r.auto).toLocaleString('id-ID') : r.date ? 'Terakhir disimpan: ' + new Date(r.date).toLocaleString('id-ID') : 'Belum pernah disimpan.'}</p>
+        <div class="row between rf-act"><button class="btn sm" type="button" id="rfPrev">◀</button><button class="btn green" type="submit">Simpan</button><button class="btn sm" type="button" id="rfNext">▶</button></div></form></div></div>`,
       mount(root) {
         let qi = 0;
         const claim = rr => { if (rr.awarded || rr.date) return; rr.awarded = true; S.award('reflect'); S.addXP(15, true); };
@@ -188,6 +188,20 @@
         };
         PP.$('#rfPrev', root).onclick = () => { qi--; draw(); }; PP.$('#rfNext', root).onclick = () => { qi++; draw(); };
         draw();
+        /* simpan otomatis: setiap ketikan masuk ke data aplikasi (dan Rekap Nilai) tanpa menekan Simpan */
+        let tm = 0;
+        const autoSave = () => {
+          clearTimeout(tm); tm = 0;
+          const a = RQ.map((_, i) => PP.$('#rf' + i, root).value);
+          const cur = S.data.reflection;
+          if (!cur && !a.some(x => x.trim())) return;
+          const rr = cur || { a: ['', '', '', '', ''], date: 0 };
+          if (JSON.stringify(rr.a) === JSON.stringify(a)) return;
+          rr.a = a; rr.auto = Date.now(); S.data.reflection = rr; S.save();
+          PP.$('#rfDate', root).textContent = 'Tersimpan otomatis: ' + new Date(rr.auto).toLocaleString('id-ID');
+        };
+        PP.$$('.rf-ta', root).forEach(t => { t.addEventListener('input', () => { clearTimeout(tm); tm = setTimeout(autoSave, 500); }); t.addEventListener('blur', autoSave); });
+        document.addEventListener('visibilitychange', () => { if (document.hidden && root.isConnected) autoSave(); });
         PP.$('#rfForm', root).addEventListener('submit', e => {
           e.preventDefault();
           const a = RQ.map((_, i) => PP.$('#rf' + i, root).value.trim());

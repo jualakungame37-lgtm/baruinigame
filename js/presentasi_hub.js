@@ -80,7 +80,8 @@
   if (lama && !lama.__hub && !PP.screens.presentasi_kelas) PP.screens.presentasi_kelas = lama;
 
   const CSS = `
-  .ph-wrap{width:100%;max-width:1040px;margin:0 auto;padding:0 12px 100px;box-sizing:border-box}
+  #app.scr-presentasi{overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;scrollbar-width:auto;scrollbar-color:#a8742f #f3e3b8}
+   .ph-wrap{flex:none;width:100%;max-width:1040px;margin:0 auto;padding:0 12px 100px;box-sizing:border-box}
   .ph-card{position:relative;background:linear-gradient(#fffaf0,#fff3d6);border:4px solid #3b2314;border-radius:24px;box-shadow:inset 0 0 0 3px #fff,0 7px 0 #3b2314;padding:clamp(16px,3vw,28px)}
   .ph-head{display:flex;align-items:center;gap:14px;margin-bottom:18px}
   .ph-head .ph-mic{flex:0 0 auto;width:clamp(48px,6vw,64px);height:clamp(48px,6vw,64px);display:grid;place-items:center;font-size:clamp(26px,3.4vw,36px);border-radius:18px;background:#ffe38a;border:3px solid #3b2314;box-shadow:0 3px 0 #3b2314}
