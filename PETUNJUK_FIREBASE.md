@@ -113,4 +113,6 @@ Rekap nilai dan presentasi kelompok disimpan di `pythagoras/lkpd_detektif/` (`re
 Aturan untuk folder ini ada di `database.rules.json`. **Aturan harus dipublikasikan** agar penyimpanan bekerja:
 Firebase Console → Realtime Database → Rules → tempel isi `database.rules.json` → Publish
 (atau `firebase deploy --only database`). Tanpa langkah ini siswa melihat pesan "Belum terkirim ke guru".
-Guru yang masuk lewat tombol Guru melihat kartu "Presentasi siswa" di halaman awal LKPD Detektif, lalu menekan Tayangkan.
+Guru yang masuk lewat tombol Guru melihat kartu "Presentasi siswa" di halaman awal LKPD Detektif. Tombol **Hasil LKPD** menampilkan jawaban, kunci, jumlah salah, dan foto per kartu (juga saat siswa masih mengerjakan; tekan Muat ulang untuk data terbaru). Tombol **Presentasi** menayangkan slide presentasi kelompok.
+
+Siswa juga bisa membuka hasil LKPD dan presentasi kelompok yang sudah selesai (mode lihat saja, tanpa tombol Hapus) lewat kartu "Hasil dan presentasi kelompok" di halaman LKPD Detektif.
