@@ -46,7 +46,11 @@
   /* Akun guru = memilih tombol "Guru" di layar awal, ATAU memakai karakter guru. Tanpa PIN. */
   PP.isTeacher = () => {
     try {
-      if (window.PPGuru && PPGuru.isTeacher && PPGuru.isTeacher()) return true;
+      // Pilihan eksplisit di layar "Masuk sebagai…" menang atas semua penanda lain:
+      // memilih "Siswa" = bukan guru, walaupun profil tersimpan di perangkat ini memakai karakter guru.
+      const role = (window.PPGuru && PPGuru.role && PPGuru.role()) || '';
+      if (role === 'siswa') return false;
+      if (role === 'guru') return true;
       if (PP.ctx && PP.ctx.isGuru) return true;
       return !!(PP.AV_GURU && window.PPStore && PP.AV_GURU[PPStore.data.avatar]);
     } catch (e) { return false; }
