@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Petualangan Pythagoras</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&family=Pixelify+Sans:wght@500;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800&family=Pixelify+Sans:wght@500;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
 <style id="menu-pro">
 /* ==========================================================================
@@ -47,10 +47,18 @@
 @media (max-width: 599px) and (max-aspect-ratio: 1/1) {
 
   /* ----- HUD ----- */
-  #hud { gap: 4px !important; padding-left: 6px !important; padding-right: 58px !important; }
-  #hud .hud-btn { width: 34px; height: 34px; }
-  #hudClock { font-size: .86rem; padding: 2px 7px; }
-  #hud .hud-lv { min-width: 38px; font-size: .74rem; }
+  #hud { gap: 3px !important; padding-left: 4px !important; padding-right: 60px !important; }
+  #hud .hud-btn { width: 32px; height: 32px; }
+  #hud .hud-exit { flex-direction: column; gap: 1px; min-height: 40px; min-width: 42px; padding: 3px 4px !important; font-size: .54rem !important; border-radius: 10px !important; }
+  #hud .hud-exit .ex-ic { width: 17px; height: 17px; }
+  #hudClock { font-size: .78rem; padding: 2px 6px; }
+  #hud .hud-lv { min-width: 32px; font-size: .7rem; }
+  #hud .hud-player { flex: none; }
+  #hud .hud-bar { display: none; }                       /* bar XP disembunyikan di HP supaya tombol Keluar tidak terdesak */
+  /* Pilihan karakter: 3 kolom, kartu kecil (sebelumnya satu per baris & raksasa) */
+  .avs .av-group { grid-column: 1 / -1; display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; width: 100%; box-sizing: border-box; }
+  .avs .av { width: 100% !important; min-width: 0; margin: 0 !important; box-sizing: border-box; }
+  .avs .av-nm { font-size: .72rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
   .hud-stars img { width: 20px; height: 20px; }
 
   /* ===== LAYAR AWAL (splash): ringkas, tanpa ikon, semua muat ===== */
@@ -163,7 +171,7 @@
   .sp-room-hint { display: none; }
   .sp-sub { font-size: .7rem !important; }
 }
-@media (max-width: 340px) and (max-aspect-ratio: 1/1) { .menu-card b { font-size: .6rem !important; } }
+@media (max-width: 340px) and (max-aspect-ratio: 1/1) { .menu-card b { font-size: .6rem !important; } #hud .hud-lv { display: none; } }
 
 /* ==========================================================================
    HP LANDSCAPE (tinggi <= 499px): kartu menu horizontal, ikon kiri
@@ -184,6 +192,19 @@
 
 @media (prefers-reduced-motion: reduce) { .menu-card, .menu-card .mic, .mc-plate::after { animation: none !important; } }
 
+
+/* ---------- Tombol KELUAR: ikon pintu + tulisan "Keluar" (jelas untuk semua orang) ---------- */
+.hud-exit, .sp-exit { display: inline-flex !important; align-items: center; justify-content: center; gap: 6px; }
+.hud-exit {
+  width: auto !important; height: auto !important; min-height: 38px; padding: 5px 12px !important; border-radius: 12px !important;
+  font: 900 .82rem/1 'Nunito', system-ui, sans-serif !important; letter-spacing: .02em;
+}
+.hud-exit .ex-ic, .sp-exit .ex-ic { flex: none; filter: drop-shadow(0 1px 0 rgba(0,0,0,.35)); }
+.exit-dlg { text-align: center; padding: 6px 0 2px; }
+.exit-dlg .exit-ic { display: inline-flex; width: 58px; height: 58px; border-radius: 50%; align-items: center; justify-content: center; background: linear-gradient(#ee6a5c, #c23b30); color: #fff; border: 3px solid var(--line, #3a2418); margin-bottom: 8px; }
+.exit-dlg h3 { margin: 0 0 4px; font: 900 1.2rem 'Nunito', system-ui, sans-serif; }
+.exit-dlg .modal-text { margin: 0 0 12px; }
+.exit-dlg .exit-yes { display: inline-flex; align-items: center; gap: 6px; }
 </style>
 </head>
 <body>
@@ -253,7 +274,7 @@
     <span class="hud-player" id="hudPlayer"></span>
     <span class="hud-lv"><b id="hudLv">Lv 1</b><span class="hud-bar"><i id="hudXp"></i></span></span>
     <span class="hud-stars"><img src="assets/img/new/m_star.png" alt="Bintang"><b id="hudStars">0</b></span>
-    <button class="hud-btn hud-exit nosfx" data-act="exit-game" aria-label="Keluar Game" title="Keluar Game">✕</button>
+    <button class="hud-btn hud-exit nosfx" data-act="exit-game" aria-label="Keluar dari game" title="Keluar dari game"><svg class="ex-ic" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M10 3H5.5A1.5 1.5 0 0 0 4 4.5v15A1.5 1.5 0 0 0 5.5 21H10" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 7.5 20.5 12 16 16.5M20.5 12H9.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Keluar</span></button>
   </header>
   <main id="app" tabindex="-1"><p class="loading">Memuat petualangan…</p></main>
   <nav id="dock" aria-label="Navigasi utama" hidden></nav>
