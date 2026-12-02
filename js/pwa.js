@@ -26,7 +26,12 @@
     return out;
   }
   const standalone = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
-  PP.PWA = { supported: ok, send };
+  PP.PWA = {
+  supported: ok, send,
+  standalone,
+  canInstall: () => !!deferred,
+  install: async () => { if (!deferred) return false; deferred.prompt(); let r = null; try { r = await deferred.userChoice; } catch (e) { } deferred = null; return !!(r && r.outcome === 'accepted'); }
+};
 
   PP.screens.offline = function () {
     let root = null, info = null, onMsg = null, onL = null;
