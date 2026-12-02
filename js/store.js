@@ -31,6 +31,9 @@
     catch (e) { S.ok = false; }
     S.listeners.forEach(f => f());
   };
+  S.fresh = fresh;
+  /* ganti data aktif dengan salinan tersimpan (dipakai saat pindah peran guru <-> siswa) */
+  S.adopt = function (d) { S.data = Object.assign(fresh(), d || {}); S.data.quiz = Object.assign(fresh().quiz, (d && d.quiz) || {}); };
   S.onChange = fn => S.listeners.push(fn);
   S.reset = function () { S.data = fresh(); try { localStorage.removeItem(KEY); } catch (e) {} S.save(); };
 

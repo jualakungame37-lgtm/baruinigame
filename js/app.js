@@ -55,6 +55,7 @@
       return !!(PP.AV_GURU && window.PPStore && PP.AV_GURU[PPStore.data.avatar]);
     } catch (e) { return false; }
   };
+  PP.exitIcon = (n) => `<svg class="ex-ic" viewBox="0 0 24 24" width="${n || 20}" height="${n || 20}" aria-hidden="true" focusable="false"><path d="M10 3H5.5A1.5 1.5 0 0 0 4 4.5v15A1.5 1.5 0 0 0 5.5 21H10" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 7.5 20.5 12 16 16.5M20.5 12H9.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   PP.registered = () => {
     const d = S.data;
     if (!d.registered || !d.name) return false;
@@ -64,6 +65,31 @@
     if (PP.AV_GURU[d.avatar]) return true;
     // Akun siswa: kelas & sekolah wajib
     return !!(d.kelas && d.sekolah);
+  };
+  /* =====================================================
+     PROFIL TERPISAH PER PERAN (Guru / Siswa)
+     Profil yang sedang aktif ada di 'pp_save_v1'. Profil peran yang TIDAK aktif disimpan
+     terpisah di 'pp_save_v1_guru' / 'pp_save_v1_siswa'. Saat memilih peran, profil peran
+     itu yang dimuat — data guru tidak pernah bocor ke akun siswa, dan sebaliknya.
+     ===================================================== */
+  const ROLE_STASH = r => 'pp_save_v1_' + r;
+  PP.profileRole = d => (d && d.registered && d.name) ? ((PP.AV_GURU[d.avatar] || d.kelas === 'Guru') ? 'guru' : 'siswa') : '';
+  PP.activateRole = function (role) {
+    const curRole = PP.profileRole(S.data);
+    PP.ctx.isGuru = role === 'guru';
+    try { PPGuru.setRole(role); } catch (e) { }
+    if (curRole !== role) {
+      try { window.PPServer && PPServer.leave && PPServer.leave(true); } catch (e) { }          // keluar dari daftar pemain online sebagai identitas lama
+      try { window.PPGuru && PPGuru.logout && PPGuru.logout(); } catch (e) { }                  // sesi PIN guru ditutup
+      try {
+        if (curRole) localStorage.setItem(ROLE_STASH(curRole), JSON.stringify(S.data));         // simpan profil peran lama
+        const raw = localStorage.getItem(ROLE_STASH(role));
+        S.adopt(raw ? JSON.parse(raw) : null);                                                  // muat profil peran baru (atau kosong)
+        localStorage.removeItem(ROLE_STASH(role));
+      } catch (e) { S.adopt(null); }
+      S.save();
+      try { if (PP.registered() && window.PPServer && PPServer.join) PPServer.join(); } catch (e) { }
+    }
   };
   PP.me = () => PP.AV[S.data.avatar] || PP.AV_GURU[S.data.avatar] || PP.AV.boy;
   PP.nm = () => S.data.name || 'Petualang';
@@ -170,7 +196,7 @@
     if (!PP.registered() && !openPages.test(r.name) && !(guruPages.test(r.name) && hasGuruAv)) {
       PP.ctx.afterProfile = location.hash.replace(/^#/, '') || 'menu';
       // Tentukan halaman profil yang sesuai (guru atau siswa)
-      r.name = (PP.ctx.isGuru || hasGuruAv) ? 'profil-guru' : 'profil';
+      r.name = PP.isTeacher() ? 'profil-guru' : 'profil';
       r.arg = '';
     }
     const fn = PP.screens[r.name] || PP.screens.splash;
@@ -318,7 +344,7 @@
               <button class="btn teal" data-act="show-online">Pemain Online</button>
               <button class="btn red" data-act="audio-toggle">Suara</button>
             </div>
-            <button class="btn sp-exit" data-act="exit-game">✕ Keluar Game</button>
+            <button class="btn sp-exit" data-act="exit-game">${PP.exitIcon(16)}<span>Keluar</span></button>
           </div>
         </div>
         ${has ? `<p class="sp-hello">Selamat datang kembali, <b>${PP.esc(PP.nm())}</b>! 🎯 Progres: ${S.doneCount()}/6 pos · ${S.totalStars()} ⭐</p>` : ''}
@@ -434,7 +460,7 @@
     PP.$('#lpGuru').onclick = () => {
       PP.ui.close();
       // Masuk akun guru TANPA PIN. PIN baru diminta saat mengabsen, mengubah data siswa, atau membuka Panel Guru.
-      PP.ctx.isGuru = true; PPGuru.setRole('guru');
+      PP.activateRole('guru');
       if (!PP.registered() || !PP.AV_GURU[S.data.avatar]) {
         PP.ctx.afterProfile = 'menu';
         PP.go('profil-guru');
@@ -442,7 +468,7 @@
     };
     PP.$('#lpSiswa').onclick = () => {
       PP.ui.close();
-      PP.ctx.isGuru = false; PPGuru.setRole('siswa');
+      PP.activateRole('siswa');
       if (!PP.registered()) { PP.ctx.afterProfile = 'menu'; PP.go('profil'); }
       else PP.go('menu');
     };
@@ -481,14 +507,9 @@
             <label class="fld"><span>Kelas <b class="req">*</b></span><input id="pfKelas" maxlength="20" value="${PP.esc(d.kelas)}" placeholder="Contoh: VIII A" required></label>
             <label class="fld pf-wide"><span>Sekolah <b class="req">*</b></span><input id="pfSekolah" maxlength="60" value="${PP.esc(d.sekolah || '')}" placeholder="Contoh: SMP Negeri 1 Pekanbaru" required></label>
           </div>
-          <fieldset class="avs avgrid"><legend>Pilih karakter <b class="req">*</b></legend>
-            <p class="av-sec-label">🎒 Karakter Siswa</p>
+          <fieldset class="avs avgrid"><legend>Pilih karakter siswa <b class="req">*</b></legend>
             <div class="av-group">
               ${PP.AVORDER.map(k => `<label class="av ${PP.registered() && d.avatar === k ? 'on' : ''}"><input type="radio" name="av" value="${k}" ${PP.registered() && d.avatar === k ? 'checked' : ''}><span class="av-pic">${PP.img(PP.AV[k].idle)}</span><span class="av-nm">${PP.AV[k].name}</span></label>`).join('')}
-            </div>
-            <p class="av-sec-label" style="margin-top:12px">👩‍🏫 Karakter Guru</p>
-            <div class="av-group">
-              ${PP.GURU_ORDER.map(k => `<label class="av ${PP.registered() && d.avatar === k ? 'on' : ''}"><input type="radio" name="av" value="${k}" ${PP.registered() && d.avatar === k ? 'checked' : ''}><span class="av-pic">${PP.img(PP.AV_GURU[k].idle)}</span><span class="av-nm">${PP.AV_GURU[k].name}</span></label>`).join('')}
             </div>
           </fieldset>
           <label class="fld">Kode server / ruangan ${PPNet.configured() ? '' : '(belum aktif)'}
@@ -528,31 +549,21 @@
   };
   PP.acts['reset-ask'] = () => PP.ui.confirm('Semua progres, nilai, dan pengaturan profil akan dihapus. Lanjutkan?', 'Ya, hapus', () => { S.reset(); PP.ui.toast('Progres dihapus.'); PP.go('splash'); });
   PP.acts['exit-game'] = () => {
-    PP.ui.modal(`<div style="text-align:center;padding:8px 0">
-      <div style="font-size:2.4rem;margin-bottom:8px">👋</div>
-      <h3 style="margin:0 0 8px">Keluar dari Game?</h3>
-      <p class="modal-text">Progres kamu sudah tersimpan otomatis. Sampai jumpa lagi!</p>
+    PP.ui.modal(`<div class="exit-dlg">
+      <span class="exit-ic">${PP.exitIcon(34)}</span>
+      <h3>Keluar dari game?</h3>
+      <p class="modal-text">Progres tersimpan otomatis.</p>
       <div class="row center">
         <button class="btn" data-close>Batal</button>
-        <button class="btn red" id="exitYes">Ya, Keluar</button>
+        <button class="btn red exit-yes" id="exitYes">${PP.exitIcon(18)}<span>Keluar</span></button>
       </div></div>`);
     PP.$('#exitYes').onclick = () => {
       PP.ui.close();
-      // Coba tutup tab/window browser
-      try {
-        window.close();
-        // Jika window.close() tidak bekerja (tab yang tidak dibuka via script),
-        // arahkan ke halaman blank atau kembali ke splash
-        setTimeout(() => {
-          try { history.go(-(history.length)); } catch(e2) {}
-          // Fallback: kembali ke splash
-          PP.ctx.isGuru = false;
-          PP.go('splash');
-        }, 300);
-      } catch(e) {
-        PP.ctx.isGuru = false;
-        PP.go('splash');
-      }
+      // Akhiri sesi peran (guru/siswa) supaya pilihan berikutnya benar-benar baru
+      try { PP.ctx.isGuru = false; PPGuru.setRole(''); PPGuru.logout(); } catch (e) { }
+      try { window.PPServer && PPServer.leave && PPServer.leave(true); } catch (e) { }
+      try { window.close(); } catch (e) { }
+      setTimeout(() => PP.go('splash'), 250);   // bila tab tidak bisa ditutup, kembali ke layar awal
     };
   };
 
@@ -847,7 +858,7 @@
      Format Word/PDF: Guru perlu copy-paste dalam format yang sama
      ===================================================== */
   PP.screens['upload-soal'] = function () {
-    const isGuru = PP.AV_GURU[S.data.avatar];
+    const isGuru = PP.isTeacher();
     if (!isGuru) {
       return { html: `<div class="wrap narrow"><div class="panel pad center"><h2 class="h-title">🔒 Fitur Khusus Guru</h2><p>Fitur upload soal hanya bisa digunakan oleh akun guru.</p><p class="muted small">Pilih karakter guru di halaman profil.</p><div class="row center"><button class="btn green" data-go="profil">Ke Profil</button><button class="btn" data-act="back">Kembali</button></div></div></div>` };
     }
@@ -1004,7 +1015,7 @@ Sisi miring segitiga 10, alas 6, tinggi?|8|7|6|9|A|8²+6²=100=10²</pre>
      ===================================================== */
   PP.screens.pengaturan = function () {
     const d = S.data;
-    const isGuru = !!(PP.AV_GURU[d.avatar]);
+    const isGuru = PP.isTeacher();
     const KEY_PWD = 'pp_pwd_v1';
     const KEY_GURU_CODE = 'pp_guru_code_v1';
     let savedPwd = ''; try { savedPwd = localStorage.getItem(KEY_PWD) || ''; } catch(e) {}
