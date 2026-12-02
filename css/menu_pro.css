@@ -208,24 +208,3 @@
 @media (prefers-reduced-motion: reduce) {
   .menu-card, .menu-card .mic, .mc-plate::after { animation: none !important; }
 }
-
-/* =====================================================================
-   MENU BAWAH (dock): font sama dengan kartu menu + teks tidak terpotong
-   Kartu menu memakai Nunito 900; menu bawah dulu memakai font piksel dan "Beranda" terpotong di HP.
-   Berlaku di HP, tablet, dan laptop.
-   ===================================================================== */
-.menu-card b, .dk > span:last-child {
-  font-family: 'Nunito', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif !important;
-  font-weight: 900 !important;
-  letter-spacing: 0 !important;
-  -webkit-font-smoothing: antialiased;
-}
-#dock { gap: 3px; padding-left: 4px; padding-right: 4px; }
-.dk { font-size: clamp(.56rem, 2.75vw, .78rem); line-height: 1.1; text-shadow: 0 1px 0 rgba(0,0,0,.7); padding: 2px 0; }
-.dk > span:last-child { overflow: visible; text-overflow: clip; max-width: none; white-space: nowrap; }
-.dk.on { text-shadow: none; }
-@media (max-width: 460px) { .dk { border-width: 2px; border-radius: 9px; } .dk img { height: 26px; } }
-@media (max-width: 340px) { #dock { gap: 2px; padding-left: 2px; padding-right: 2px; } .dk { font-size: .52rem; } }
-@media (min-width: 700px) { .dk { font-size: .82rem; } }
-@media (min-width: 1100px) { .dk { font-size: .9rem; } }
-@media (max-height: 520px) { .dk { font-size: clamp(.58rem, 2.4vh, .78rem); } }
