@@ -51,7 +51,7 @@
     function wizard() {
       const d = S().data, c = Object.assign({}, DEF, d.jelajahCfg || {});
       if (c.src === 'upload' && !avail(c).upload) c.src = 'auto';
-      let step = 1, dir = 1; const bio = { name: d.name || '', kelas: d.kelas || '', nis: d.nis || '', avatar: d.avatar || PP.AVORDER[0] };
+      let step = 1, dir = 1; const bio = { name: d.name || '', kelas: d.kelas || '', avatar: d.avatar || PP.AVORDER[0] };
       host.classList.add('js-on');
       const KEL = (window.PPAbsen && PPAbsen.KELAS) || [];
       const steps = () => `<ol class="fx-steps" aria-label="Langkah persiapan"><li class="${step > 1 ? 'is-done' : 'is-active'}"><span class="n">1</span>Biodata</li><li class="${step > 2 ? 'is-done' : step === 2 ? 'is-active' : ''}"><span class="n">2</span>Pilih soal</li><li class="${step === 3 ? 'is-active' : ''}"><span class="n">3</span>Mulai</li></ol>`;
@@ -63,23 +63,22 @@
         (step === 1 ? w1 : step === 2 ? w2 : w3)(A);
       };
       const go = n => { dir = n > step ? 1 : -1; step = n; draw(); const h = host.querySelector('.js-pane input,.js-pane button,.js-pane select'); };
-      /* ---- 1. biodata ---- */
+      /* ---- 1. biodata (tanpa No. absen / NISN) ---- */
       function p1() {
         return `<p class="small" style="margin:2px 0 6px">Data ini tersimpan di perangkatmu dan terisi otomatis lain kali.</p>
-        <div class="js-form"><label class="fx-field">Nama<input id="jsN" maxlength="40" autocomplete="name" value="${esc(bio.name)}"></label>
-        <label class="fx-field">Kelas<select id="jsK"><option value="">Pilih kelas</option>${KEL.map(k => `<option value="${k}" ${bio.kelas === k ? 'selected' : ''}>${k.slice(0, 1)} ${k.slice(1)}</option>`).join('')}${bio.kelas && KEL.indexOf(bio.kelas) < 0 ? `<option selected>${esc(bio.kelas)}</option>` : ''}</select></label>
-        <label class="fx-field">No. absen / NISN <small>(opsional)</small><input id="jsI" inputmode="numeric" maxlength="12" value="${esc(bio.nis)}" placeholder="mis. 12"></label></div>
+        <div class="js-form" style="grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)"><label class="fx-field">Nama<input id="jsN" maxlength="40" autocomplete="name" value="${esc(bio.name)}"></label>
+        <label class="fx-field">Kelas<select id="jsK"><option value="">Pilih kelas</option>${KEL.map(k => `<option value="${k}" ${bio.kelas === k ? 'selected' : ''}>${k.slice(0, 1)} ${k.slice(1)}</option>`).join('')}${bio.kelas && KEL.indexOf(bio.kelas) < 0 ? `<option selected>${esc(bio.kelas)}</option>` : ''}</select></label></div>
         <div class="js-avs" role="radiogroup" aria-label="Pilih avatar">${PP.AVORDER.map(k => `<label class="av ${bio.avatar === k ? 'on' : ''}"><input type="radio" name="jsAv" value="${k}" ${bio.avatar === k ? 'checked' : ''}><span class="av-pic">${PP.img(PP.AV[k].idle)}</span><span class="av-nm">${PP.AV[k].name}</span></label>`).join('')}</div>
         <p class="small" id="jsE" role="alert" style="color:#b3261e;margin:2px 0" hidden></p>
         <div class="row end"><button class="btn green" id="jsNext" ${bioOk() ? '' : 'aria-disabled="true"'}>Lanjut ▶</button></div>`;
       }
       function w1() {
-        const n = host.querySelector('#jsN'), k = host.querySelector('#jsK'), i = host.querySelector('#jsI'), e = host.querySelector('#jsE');
-        n.oninput = () => { bio.name = n.value; }; k.onchange = () => { bio.kelas = k.value; }; i.oninput = () => { i.value = i.value.replace(/\D/g, ''); bio.nis = i.value; };
+        const n = host.querySelector('#jsN'), k = host.querySelector('#jsK'), e = host.querySelector('#jsE');
+        n.oninput = () => { bio.name = n.value; }; k.onchange = () => { bio.kelas = k.value; };
         PP.$$('input[name=jsAv]', host).forEach(r => r.onchange = () => { bio.avatar = r.value; PP.$$('.av', host).forEach(l => l.classList.toggle('on', l.querySelector('input').checked)); });
         host.querySelector('#jsNext').onclick = () => {
           if (!bioOk()) { e.hidden = false; e.textContent = bio.name.trim().length < 2 ? 'Nama belum diisi.' : 'Pilih kelas dulu.'; (bio.name.trim().length < 2 ? n : k).focus(); return; }
-          d.name = bio.name.trim().slice(0, 40); d.kelas = bio.kelas; d.nis = bio.nis; d.avatar = bio.avatar; S().save(); try { window.PPNet && PPNet.sync && PPNet.sync(); } catch (x) { } go(2);
+          d.name = bio.name.trim().slice(0, 40); d.kelas = bio.kelas; d.avatar = bio.avatar; S().save(); try { window.PPNet && PPNet.sync && PPNet.sync(); } catch (x) { } go(2);
         };
       }
       /* ---- 2. pilihan soal ---- */
@@ -108,7 +107,7 @@
       function p3(A) {
         const sn = (SRC.find(s => s[0] === c.src) || [])[1], n = c.src === 'default' ? 0 : Math.min(c.n, c.src === 'upload' ? A.upload : 999, PP.xIds().length);
         const ok = bioOk() && (c.src !== 'upload' || A.upload > 0);
-        return `<div class="js-sum"><p><b>${esc(bio.name)}</b> · Kelas ${esc(bio.kelas.slice(0, 1) + ' ' + bio.kelas.slice(1))}${bio.nis ? ' · No. ' + esc(bio.nis) : ''}</p>
+        return `<div class="js-sum"><p><b>${esc(bio.name)}</b> · Kelas ${esc(bio.kelas.slice(0, 1) + ' ' + bio.kelas.slice(1))}</p>
           <p>Soal: <b>${sn}</b>${c.src === 'default' ? '' : ' · ' + n + ' soal · ' + (c.lv === 'Semua' ? 'semua tingkat' : c.lv.toLowerCase()) + (c.topic !== 'all' ? ' · ' + esc((PPGen.TOPICS.find(t => t.id === c.topic) || { n: c.topic }).n) : '')}</p>
           <p class="small">Soal buatan siswa tetap jadi warga di dunia. Kemajuan lama tidak berubah.</p></div>
           <div class="row between"><button class="btn" id="jsBack">◀ Kembali</button><button class="btn green ${ok ? 'fx-shine' : ''}" id="jsGo" ${ok ? '' : 'aria-disabled="true"'}>Mulai Petualangan ▶</button></div>`;
@@ -125,5 +124,37 @@
       }
       draw();
     }
+  };
+})();
+
+/* =========================================================
+   Tombol "Keluar" (beranda + tombol ✕ di HUD) — menggantikan versi di app.js.
+   Dimuat setelah app.js, jadi PP.acts['exit-game'] di sini yang dipakai.
+   Alur: konfirmasi -> simpan progres -> coba tutup tab/jendela (window.close).
+   Browser hanya mengizinkan window.close() untuk jendela yang dibuka lewat skrip
+   atau aplikasi terpasang (PWA). Bila ditolak, halaman dikosongkan (about:blank)
+   sehingga game, musik, dan suara benar-benar berhenti.
+   ========================================================= */
+(function () {
+  'use strict';
+  if (!window.PP || !PP.acts) return;
+  PP.acts['exit-game'] = function () {
+    PP.ui.modal(`<div style="text-align:center;padding:8px 0">
+      <div style="font-size:2.4rem;margin-bottom:8px">👋</div>
+      <h3 style="margin:0 0 8px">Keluar dari Game?</h3>
+      <p class="modal-text">Progres kamu sudah tersimpan otomatis. Sampai jumpa lagi!</p>
+      <div class="row center">
+        <button class="btn" data-close>Batal</button>
+        <button class="btn red" id="exitYes">Ya, Keluar</button>
+      </div></div>`);
+    PP.$('#exitYes').onclick = function () {
+      try { window.PPStore && PPStore.save(); } catch (e) { }
+      PP.ui.close();
+      try { window.close(); } catch (e) { }
+      /* Bila tab tidak mau ditutup, tinggalkan game sepenuhnya. */
+      setTimeout(function () {
+        try { location.replace('about:blank'); } catch (e) { location.href = 'about:blank'; }
+      }, 250);
+    };
   };
 })();
