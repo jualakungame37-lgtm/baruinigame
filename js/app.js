@@ -43,6 +43,14 @@
     guru5: { name: 'Bu Guru',    idle: 'guru_cewek_kaca_0',walk: ['guru_cewek_kaca_0','guru_cewek_kaca_1']}
   };
   PP.GURU_ORDER = ['guru0', 'guru1', 'guru2', 'guru3', 'guru4', 'guru5'];
+  /* Akun guru = memilih tombol "Guru" di layar awal, ATAU memakai karakter guru. Tanpa PIN. */
+  PP.isTeacher = () => {
+    try {
+      if (window.PPGuru && PPGuru.isTeacher && PPGuru.isTeacher()) return true;
+      if (PP.ctx && PP.ctx.isGuru) return true;
+      return !!(PP.AV_GURU && window.PPStore && PP.AV_GURU[PPStore.data.avatar]);
+    } catch (e) { return false; }
+  };
   PP.registered = () => {
     const d = S.data;
     if (!d.registered || !d.name) return false;
@@ -627,7 +635,10 @@
     ];
     // LKPD Proyek disembunyikan dari menu utama (bukan dihapus): rute #lkpd tetap hidup dan dibuka lewat Presentasi Kelas.
     const HIDDEN_CARDS = ['lkpd'];
-    const visibleCards = cards.filter(c => HIDDEN_CARDS.indexOf(c[0]) < 0);
+    // Planning Pembelajaran khusus akun/karakter guru: siswa tidak melihat kartunya.
+    const GURU_ONLY = ['planning'];
+    const teacherNow = PP.isTeacher();
+    const visibleCards = cards.filter(c => HIDDEN_CARDS.indexOf(c[0]) < 0 && (teacherNow || GURU_ONLY.indexOf(c[0]) < 0));
     const next = S.nextMission(), n = S.doneCount();
     const msg = n === 0 ? 'Pilih menu. Untuk memulai, buka Peta Petualangan.' : n === 6 ? 'Hebat! Semua pos selesai. Cek hasilmu di Program Penilaian.' : 'Kamu sudah menyelesaikan ' + n + ' dari 6 pos. Ayo lanjutkan!';
     return { html: `<div class="wrap"><div class="hub">

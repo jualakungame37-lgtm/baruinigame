@@ -86,6 +86,10 @@
 
   /* ---- layar ---- */
   PP.screens.planning = function () {
+    // Khusus guru: siswa yang membuka lewat alamat langsung hanya melihat pemberitahuan ini.
+    if (!(PP.isTeacher && PP.isTeacher())) {
+      return { html: '<div class="wrap narrowish"><div class="panel fill pad"><h2 class="h-title">Khusus Guru</h2><p class="small">Planning Pembelajaran hanya bisa dibuka dengan akun atau karakter guru.</p><div class="row center"><button class="btn green" data-go="menu">Kembali ke Menu</button></div></div></div>' };
+    }
     const open = { A: true, B: true, C: false, D: false };
     return {
       html: '<div class="wrap narrowish"><div class="panel fill pad pl" id="plRoot"></div></div>',
