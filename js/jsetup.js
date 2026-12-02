@@ -128,33 +128,70 @@
 })();
 
 /* =========================================================
-   Tombol "Keluar" (beranda + tombol ✕ di HUD) — menggantikan versi di app.js.
-   Dimuat setelah app.js, jadi PP.acts['exit-game'] di sini yang dipakai.
-   Alur: konfirmasi -> simpan progres -> coba tutup tab/jendela (window.close).
-   Browser hanya mengizinkan window.close() untuk jendela yang dibuka lewat skrip
-   atau aplikasi terpasang (PWA). Bila ditolak, halaman dikosongkan (about:blank)
-   sehingga game, musik, dan suara benar-benar berhenti.
+   DUA TOMBOL "KELUAR" DENGAN FUNGSI BERBEDA
+   1) Tombol KELUAR di layar awal (beranda, data-act="exit-app")
+        -> keluar TOTAL dari aplikasi: simpan progres, tutup tab/jendela (window.close).
+           Browser hanya mengizinkan window.close() untuk aplikasi terpasang (PWA) atau jendela buka-lewat-skrip.
+           Bila ditolak, tampil layar perpisahan penuh (musik berhenti) dan pengguna tinggal menutup tab.
+   2) Tombol KELUAR merah di bilah atas (HUD, data-act="exit-game")
+        -> kembali ke TAMPILAN AWAL (layar "Mulai Petualangan"), sesi guru/siswa diakhiri, aplikasi tetap terbuka.
+   Dimuat setelah app.js, jadi definisi di sini yang dipakai.
    ========================================================= */
 (function () {
   'use strict';
   if (!window.PP || !PP.acts) return;
+  const ico = n => { try { return PP.exitIcon(n); } catch (e) { return ''; } };
+  const simpan = () => { try { window.PPStore && PPStore.save(); } catch (e) { } };
+  const akhiriSesi = () => {
+    try { PP.ctx.isGuru = false; } catch (e) { }
+    try { PPGuru.setRole(''); PPGuru.logout(); } catch (e) { }
+    try { window.PPServer && PPServer.leave && PPServer.leave(true); } catch (e) { }
+  };
+  const diamkan = () => { try { PPAudio.stopBgm(); PPAudio.stopAllSfx(); PPAudio.stopNarration(); } catch (e) { } };
+
+  /* 2) KELUAR (HUD, merah): kembali ke tampilan awal */
   PP.acts['exit-game'] = function () {
-    PP.ui.modal(`<div style="text-align:center;padding:8px 0">
-      <div style="font-size:2.4rem;margin-bottom:8px">👋</div>
-      <h3 style="margin:0 0 8px">Keluar dari Game?</h3>
-      <p class="modal-text">Progres kamu sudah tersimpan otomatis. Sampai jumpa lagi!</p>
+    PP.ui.modal(`<div class="exit-dlg">
+      <span class="exit-ic" aria-hidden="true">🏠</span>
+      <h3>Kembali ke tampilan awal?</h3>
+      <p class="modal-text">Progres tersimpan otomatis. Kamu akan kembali ke layar awal <b>Mulai Petualangan</b>.</p>
       <div class="row center">
         <button class="btn" data-close>Batal</button>
-        <button class="btn red" id="exitYes">Ya, Keluar</button>
+        <button class="btn red exit-yes" id="exitYes">${ico(18)}<span>Ya, ke tampilan awal</span></button>
       </div></div>`);
     PP.$('#exitYes').onclick = function () {
-      try { window.PPStore && PPStore.save(); } catch (e) { }
-      PP.ui.close();
+      simpan(); PP.ui.close(); akhiriSesi();
+      PP.go('splash');
+    };
+  };
+
+  /* 1) KELUAR (layar awal): keluar total dari aplikasi */
+  function layarPerpisahan() {
+    if (document.getElementById('pp-bye')) return;
+    diamkan();
+    const d = document.createElement('div'); d.id = 'pp-bye'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Aplikasi sudah ditutup');
+    d.style.cssText = 'position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;padding:24px;text-align:center;background:linear-gradient(#7cc4ff,#9be15d);font-family:Nunito,system-ui,sans-serif;color:#2b1a0b';
+    d.innerHTML = '<div style="max-width:420px;background:#fff6dc;border:4px solid #3b2314;border-radius:22px;padding:26px 22px;box-shadow:0 8px 0 #3b2314,0 18px 34px rgba(0,0,0,.3)">'
+      + '<div style="font-size:3rem;line-height:1">👋</div>'
+      + '<h2 style="margin:8px 0 6px;font-weight:900;font-size:1.5rem">Terima kasih sudah bermain!</h2>'
+      + '<p style="margin:0 0 14px;font-weight:700;line-height:1.4">Petualangan Pythagoras sudah ditutup. Progresmu tersimpan. Kamu boleh menutup tab atau jendela ini.</p>'
+      + '<button type="button" id="byeAgain" style="min-height:48px;padding:8px 22px;font:900 1rem Nunito,system-ui,sans-serif;color:#fff;background:linear-gradient(#5cc85c,#2c9a3a);border:3px solid #3b2314;border-radius:99px;box-shadow:0 3px 0 #3b2314;cursor:pointer">▶ Main lagi</button></div>';
+    document.body.appendChild(d);
+    document.getElementById('byeAgain').onclick = function () { location.reload(); };
+  }
+  PP.acts['exit-app'] = function () {
+    PP.ui.modal(`<div class="exit-dlg">
+      <span class="exit-ic" aria-hidden="true">${ico(34)}</span>
+      <h3>Keluar dari aplikasi?</h3>
+      <p class="modal-text">Aplikasi akan ditutup. Progres kamu sudah tersimpan otomatis. Sampai jumpa lagi!</p>
+      <div class="row center">
+        <button class="btn" data-close>Batal</button>
+        <button class="btn red exit-yes" id="exitYes">${ico(18)}<span>Ya, keluar</span></button>
+      </div></div>`);
+    PP.$('#exitYes').onclick = function () {
+      simpan(); PP.ui.close(); akhiriSesi();
       try { window.close(); } catch (e) { }
-      /* Bila tab tidak mau ditutup, tinggalkan game sepenuhnya. */
-      setTimeout(function () {
-        try { location.replace('about:blank'); } catch (e) { location.href = 'about:blank'; }
-      }, 250);
+      setTimeout(layarPerpisahan, 350);     /* bila tab tidak mau ditutup oleh browser */
     };
   };
 })();
