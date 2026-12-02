@@ -174,26 +174,32 @@
     d.innerHTML = '<div style="max-width:420px;background:#fff6dc;border:4px solid #3b2314;border-radius:22px;padding:26px 22px;box-shadow:0 8px 0 #3b2314,0 18px 34px rgba(0,0,0,.3)">'
       + '<div style="font-size:3rem;line-height:1">👋</div>'
       + '<h2 style="margin:8px 0 6px;font-weight:900;font-size:1.5rem">Terima kasih sudah bermain!</h2>'
-      + '<p style="margin:0 0 14px;font-weight:700;line-height:1.4">Game sudah ditutup dan progresmu tersimpan. Browser tidak mengizinkan game menutup tab sendiri, jadi silakan tutup tab atau jendela ini.</p>'
+      + '<p style="margin:0 0 14px;font-weight:700;line-height:1.4">Game sudah ditutup dan progresmu tersimpan. Browser tidak mengizinkan game menutup tab sendiri, jadi tutup tab ini dengan tombol ✕ pada tab atau tekan Ctrl + W.</p>'
       + '<button type="button" id="byeAgain" style="min-height:48px;padding:8px 22px;font:900 1rem Nunito,system-ui,sans-serif;color:#fff;background:linear-gradient(#5cc85c,#2c9a3a);border:3px solid #3b2314;border-radius:99px;box-shadow:0 3px 0 #3b2314;cursor:pointer">▶ Main lagi</button></div>';
     document.body.appendChild(d);
     document.getElementById('byeAgain').onclick = function () { location.reload(); };
   }
   PP.acts['exit-app'] = function () {
+    const app = !!(PP.PWA && PP.PWA.standalone && PP.PWA.standalone());       /* dibuka sebagai aplikasi terpasang? */
+    const bisaPasang = !!(PP.PWA && PP.PWA.canInstall && PP.PWA.canInstall());
     PP.ui.modal(`<div class="exit-dlg">
       <span class="exit-ic" aria-hidden="true">${ico(34)}</span>
       <h3>Tutup game?</h3>
-      <p class="modal-text">Game akan ditutup dan kamu keluar dari browser game ini. Progres kamu sudah tersimpan otomatis. Sampai jumpa lagi!</p>
+      <p class="modal-text">Progres kamu sudah tersimpan otomatis. Sampai jumpa lagi!</p>
+      ${app ? '' : `<p class="modal-text small" style="background:#fff3c4;border:2px solid #b8924f;border-radius:12px;padding:8px 12px;text-align:left"><b>ℹ️ Info:</b> browser tidak mengizinkan game menutup tab sendiri. Setelah ini tab dikosongkan, lalu tutup dengan tombol ✕ pada tab (atau <b>Ctrl + W</b>). Pasang game sebagai <b>aplikasi</b> supaya tombol ini bisa menutup sepenuhnya.</p>`}
       <div class="row center">
         <button class="btn" data-close>Batal</button>
+        ${!app && bisaPasang ? '<button class="btn green" id="exitPasang">📲 Pasang aplikasi</button>' : ''}
         <button class="btn red exit-yes" id="exitYes">${ico(18)}<span>Ya, tutup game</span></button>
       </div></div>`);
+    const pasang = PP.$('#exitPasang');
+    if (pasang) pasang.onclick = async function () { const ok = await PP.PWA.install(); PP.ui.toast(ok ? 'Terpasang! Buka game dari ikon aplikasi di layar.' : 'Pemasangan dibatalkan.'); };
     PP.$('#exitYes').onclick = function () {
       simpan(); PP.ui.close(); akhiriSesi();
-      /* beberapa cara menutup tab/jendela; browser hanya mengizinkannya untuk aplikasi terpasang (PWA) atau jendela buka-lewat-skrip */
+      /* beberapa cara menutup tab/jendela; hanya berhasil untuk aplikasi terpasang (PWA) atau jendela buka-lewat-skrip */
       try { window.close(); } catch (e) { }
       try { const w = window.open('', '_self'); if (w) w.close(); } catch (e) { }
-      setTimeout(layarPerpisahan, 400);     /* bila tab tidak mau ditutup oleh browser: layar perpisahan, tinggal tutup tab */
+      setTimeout(layarPerpisahan, 400);     /* bila tab tidak mau ditutup oleh browser */
     };
   };
 })();
