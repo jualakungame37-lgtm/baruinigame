@@ -128,78 +128,101 @@
 })();
 
 /* =========================================================
-   DUA TOMBOL "KELUAR" DENGAN FUNGSI BERBEDA
-   1) Tombol TUTUP GAME (hitam) di layar awal (beranda, data-act="exit-app")
-        -> keluar TOTAL dari aplikasi: simpan progres, tutup tab/jendela (window.close).
-           Browser hanya mengizinkan window.close() untuk aplikasi terpasang (PWA) atau jendela buka-lewat-skrip.
-           Bila ditolak, tampil layar perpisahan penuh (musik berhenti) dan pengguna tinggal menutup tab.
-   2) Tombol KELUAR merah di bilah atas (HUD, data-act="exit-game")
-        -> kembali ke TAMPILAN AWAL (layar "Mulai Petualangan"), sesi guru/siswa diakhiri, aplikasi tetap terbuka.
-   Dimuat setelah app.js, jadi definisi di sini yang dipakai.
+   Dua tombol "Keluar" yang berbeda (menggantikan versi di app.js):
+   1) Keluar di BERANDA awal (layar splash)  -> keluar total dari game / browser.
+   2) Keluar di HUD atas (merah, layar lain)  -> kembali ke tampilan awal
+      "MULAI PETUALANGAN" (splash). Progres tetap tersimpan.
+   Dimuat setelah app.js, jadi PP.acts['exit-game'] di sini yang dipakai.
+   Catatan: browser hanya mengizinkan window.close() untuk jendela yang dibuka
+   lewat skrip atau aplikasi terpasang (PWA). Bila ditolak, halaman dikosongkan
+   (about:blank) sehingga game, musik, dan suara benar-benar berhenti.
    ========================================================= */
 (function () {
   'use strict';
   if (!window.PP || !PP.acts) return;
-  const ico = n => { try { return PP.exitIcon(n); } catch (e) { return ''; } };
-  const simpan = () => { try { window.PPStore && PPStore.save(); } catch (e) { } };
-  const akhiriSesi = () => {
-    try { PP.ctx.isGuru = false; } catch (e) { }
-    try { PPGuru.setRole(''); PPGuru.logout(); } catch (e) { }
-    try { window.PPServer && PPServer.leave && PPServer.leave(true); } catch (e) { }
-  };
-  const diamkan = () => { try { PPAudio.stopBgm(); PPAudio.stopAllSfx(); PPAudio.stopNarration(); } catch (e) { } };
 
-  /* 2) KELUAR (HUD, merah): kembali ke tampilan awal */
-  PP.acts['exit-game'] = function () {
-    PP.ui.modal(`<div class="exit-dlg">
-      <span class="exit-ic" aria-hidden="true">🏠</span>
-      <h3>Kembali ke tampilan awal?</h3>
-      <p class="modal-text">Progres tersimpan otomatis. Kamu akan kembali ke layar awal <b>Mulai Petualangan</b>.</p>
-      <div class="row center">
-        <button class="btn" data-close>Batal</button>
-        <button class="btn red exit-yes" id="exitYes">${ico(18)}<span>Ya, ke tampilan awal</span></button>
-      </div></div>`);
-    PP.$('#exitYes').onclick = function () {
-      simpan(); PP.ui.close(); akhiriSesi();
-      PP.go('splash');
-    };
-  };
-
-  /* 1) KELUAR (layar awal): keluar total dari aplikasi */
-  function layarPerpisahan() {
-    if (document.getElementById('pp-bye')) return;
-    diamkan();
-    const d = document.createElement('div'); d.id = 'pp-bye'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Aplikasi sudah ditutup');
-    d.style.cssText = 'position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;padding:24px;text-align:center;background:linear-gradient(#7cc4ff,#9be15d);font-family:Nunito,system-ui,sans-serif;color:#2b1a0b';
-    d.innerHTML = '<div style="max-width:420px;background:#fff6dc;border:4px solid #3b2314;border-radius:22px;padding:26px 22px;box-shadow:0 8px 0 #3b2314,0 18px 34px rgba(0,0,0,.3)">'
-      + '<div style="font-size:3rem;line-height:1">👋</div>'
-      + '<h2 style="margin:8px 0 6px;font-weight:900;font-size:1.5rem">Terima kasih sudah bermain!</h2>'
-      + '<p style="margin:0 0 14px;font-weight:700;line-height:1.4">Game sudah ditutup dan progresmu tersimpan. Browser tidak mengizinkan game menutup tab sendiri, jadi tutup tab ini dengan tombol ✕ pada tab atau tekan Ctrl + W.</p>'
-      + '<button type="button" id="byeAgain" style="min-height:48px;padding:8px 22px;font:900 1rem Nunito,system-ui,sans-serif;color:#fff;background:linear-gradient(#5cc85c,#2c9a3a);border:3px solid #3b2314;border-radius:99px;box-shadow:0 3px 0 #3b2314;cursor:pointer">▶ Main lagi</button></div>';
-    document.body.appendChild(d);
-    document.getElementById('byeAgain').onclick = function () { location.reload(); };
+  /* ---- 2) tombol Keluar di HUD -> ke tampilan awal ---- */
+  function keTampilanAwal() {
+    try { window.PPStore && PPStore.save(); } catch (e) { }
+    try { PP.ui.close(); } catch (e) { }
+    PP.ctx.isGuru = false;
+    PP.go('splash');
   }
-  PP.acts['exit-app'] = function () {
-    const app = !!(PP.PWA && PP.PWA.standalone && PP.PWA.standalone());       /* dibuka sebagai aplikasi terpasang? */
-    const bisaPasang = !!(PP.PWA && PP.PWA.canInstall && PP.PWA.canInstall());
-    PP.ui.modal(`<div class="exit-dlg">
-      <span class="exit-ic" aria-hidden="true">${ico(34)}</span>
-      <h3>Tutup game?</h3>
+
+  /* ---- 1) Keluar total ---- */
+  function keluarTotal() {
+    PP.ui.modal(`<div style="text-align:center;padding:8px 0">
+      <div style="font-size:2.4rem;margin-bottom:8px">👋</div>
+      <h3 style="margin:0 0 8px">Keluar dari Game?</h3>
       <p class="modal-text">Progres kamu sudah tersimpan otomatis. Sampai jumpa lagi!</p>
-      ${app ? '' : `<p class="modal-text small" style="background:#fff3c4;border:2px solid #b8924f;border-radius:12px;padding:8px 12px;text-align:left"><b>ℹ️ Info:</b> browser tidak mengizinkan game menutup tab sendiri. Setelah ini tab dikosongkan, lalu tutup dengan tombol ✕ pada tab (atau <b>Ctrl + W</b>). Pasang game sebagai <b>aplikasi</b> supaya tombol ini bisa menutup sepenuhnya.</p>`}
       <div class="row center">
         <button class="btn" data-close>Batal</button>
-        ${!app && bisaPasang ? '<button class="btn green" id="exitPasang">📲 Pasang aplikasi</button>' : ''}
-        <button class="btn red exit-yes" id="exitYes">${ico(18)}<span>Ya, tutup game</span></button>
+        <button class="btn red" id="exitYes">Ya, Keluar</button>
       </div></div>`);
-    const pasang = PP.$('#exitPasang');
-    if (pasang) pasang.onclick = async function () { const ok = await PP.PWA.install(); PP.ui.toast(ok ? 'Terpasang! Buka game dari ikon aplikasi di layar.' : 'Pemasangan dibatalkan.'); };
     PP.$('#exitYes').onclick = function () {
-      simpan(); PP.ui.close(); akhiriSesi();
-      /* beberapa cara menutup tab/jendela; hanya berhasil untuk aplikasi terpasang (PWA) atau jendela buka-lewat-skrip */
+      try { window.PPStore && PPStore.save(); } catch (e) { }
+      PP.ui.close();
       try { window.close(); } catch (e) { }
-      try { const w = window.open('', '_self'); if (w) w.close(); } catch (e) { }
-      setTimeout(layarPerpisahan, 400);     /* bila tab tidak mau ditutup oleh browser */
+      /* Bila tab tidak mau ditutup, tinggalkan game sepenuhnya. */
+      setTimeout(function () {
+        try { location.replace('about:blank'); } catch (e) { location.href = 'about:blank'; }
+      }, 250);
     };
+  }
+
+  /* Aksi "exit-game": tentukan tombol mana yang diklik. */
+  PP.acts['exit-game'] = function (el) {
+    if (el && el.closest && el.closest('#hud')) keTampilanAwal();
+    else keluarTotal();
   };
+
+  /* Pengaman: tombol Keluar di HUD apa pun cara pembuatannya (data-act lain,
+     tanpa data-act, atau ditambah skrip lain) tetap diarahkan ke tampilan awal. */
+  document.addEventListener('click', function (e) {
+    const b = e.target && e.target.closest && e.target.closest('#hud button, #hud [data-act]');
+    if (!b) return;
+    const teks = (b.textContent || '').trim().toLowerCase();
+    const label = (b.getAttribute('aria-label') || b.title || '').toLowerCase();
+    if (b.classList.contains('hud-exit') || b.dataset.act === 'exit-game' || teks === 'keluar' || label.indexOf('keluar') === 0) {
+      e.preventDefault(); e.stopImmediatePropagation();
+      keTampilanAwal();
+    }
+  }, true);
+})();
+
+/* =========================================================
+   URUTAN KARTU MENU UTAMA (Beranda).
+   Urutan belajar: Kegiatan Pendahuluan -> Absen -> Tujuan Pembelajaran ->
+   Video Animasi -> Materi Pembelajaran -> Buku Digital -> Eksplorasi Pythagoras ->
+   Peta Petualangan -> (sisanya tetap: Game, Kuis, Refleksi, Penilaian, dst).
+   Kartu lain yang tidak ada di daftar ini tetap di belakang dengan urutan aslinya,
+   jadi tidak ada fitur yang hilang. Cara kerja: kartu disusun ulang di layar
+   tanpa mengubah rute atau fungsi tombol.
+   Untuk mengubah urutan, cukup edit daftar URUTAN di bawah (pakai nama rute).
+   ========================================================= */
+(function () {
+  'use strict';
+  const URUTAN = ['planning', 'pendahuluan', 'absen', 'tujuan', 'video', 'materi_hub', 'buku', 'eksplorasi', 'peta'];
+
+  function susun(grid) {
+    const kartu = Array.from(grid.children).filter(el => el.classList && el.classList.contains('menu-card'));
+    if (kartu.length < 2) return;
+    const rank = el => { const i = URUTAN.indexOf(el.getAttribute('data-go')); return i < 0 ? URUTAN.length : i; };
+    const urut = kartu.map((el, i) => ({ el, i, r: rank(el) })).sort((a, b) => a.r - b.r || a.i - b.i).map(x => x.el);
+    if (urut.every((el, i) => el === kartu[i])) return;          /* sudah rapi: tidak perlu apa-apa */
+    urut.forEach((el, i) => { grid.appendChild(el); el.style.setProperty('--i', i); });
+  }
+
+  function cek() {
+    if (document.body.dataset.screen !== 'menu') return;
+    const g = document.querySelector('#app .menu-grid');
+    if (g) susun(g);
+  }
+
+  function pasang() {
+    const host = document.getElementById('app') || document.body;
+    new MutationObserver(cek).observe(host, { childList: true, subtree: true });
+    cek();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', pasang); else pasang();
 })();
