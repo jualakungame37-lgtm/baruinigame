@@ -226,3 +226,128 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', pasang); else pasang();
 })();
+
+/* =========================================================
+   ALUR BELAJAR SISWA di Menu Utama (hanya akun siswa; akun guru tidak berubah).
+   - Kartu inti diberi nomor 1-8 mengikuti urutan belajar.
+   - Kartu giliran berikutnya berdenyut dan diberi label "Mulai di sini" / "Lanjut di sini".
+   - Kartu yang sudah pernah dibuka diberi centang hijau, lalu sorotan pindah ke langkah berikutnya.
+   - Setelah langkah 1-8 selesai, sorotan pindah ke Game ("Ayo berlatih").
+   - Gelembung sambutan muncul sekali per siswa dan teks pemandu di samping ikut menyesuaikan.
+   - Hanya petunjuk: semua kartu tetap bisa dibuka kapan saja, urutan tidak dipaksa.
+   Kemajuan alur disimpan per nama siswa di perangkat (localStorage 'pp_alur_v1_<nama>').
+   Mengubah urutan langkah: edit daftar LANGKAH (nama rute, judul).
+   ========================================================= */
+(function () {
+  'use strict';
+  const LANGKAH = [
+    ['pendahuluan', 'Kegiatan Pendahuluan'], ['absen', 'Absen Kehadiran'], ['tujuan', 'Tujuan Pembelajaran'],
+    ['video', 'Video Animasi'], ['materi_hub', 'Materi Pembelajaran'], ['buku', 'Buku Digital'],
+    ['eksplorasi', 'Eksplorasi Pythagoras'], ['peta', 'Peta Petualangan']
+  ];
+  const LATIHAN = ['games', 'kuis', 'refleksi', 'nilai'];
+  const RUTE = LANGKAH.map(x => x[0]);
+
+  const siswa = () => { const d = window.PPStore && PPStore.data; return !!(d && d.avatar && !(window.PP && PP.AV_GURU && PP.AV_GURU[d.avatar])); };
+  const kunci = () => 'pp_alur_v1_' + String((window.PPStore && PPStore.data && PPStore.data.name) || '').trim().toLowerCase().slice(0, 40);
+  const muat = () => { try { const o = JSON.parse(localStorage.getItem(kunci()) || '{}'); return { buka: Array.isArray(o.buka) ? o.buka : [], intro: !!o.intro }; } catch (e) { return { buka: [], intro: false }; } };
+  const simpan = o => { try { localStorage.setItem(kunci(), JSON.stringify(o)); } catch (e) { } };
+
+  /* ---- gaya ---- */
+  const st = document.createElement('style'); st.id = 'alur-css';
+  st.textContent = `
+.menu-card.alur-step,.menu-card.alur-latihan{position:relative}
+.alur-no{position:absolute;top:6px;left:6px;z-index:3;min-width:26px;height:26px;padding:0 6px;box-sizing:border-box;border-radius:13px;background:#5e3716;color:#fff3c4;font:800 15px/22px 'Nunito',system-ui,sans-serif;text-align:center;border:2px solid #fff3c4;box-shadow:0 2px 0 rgba(0,0,0,.25);pointer-events:none}
+.alur-done .alur-no{background:#2e9b3a;color:transparent}
+.alur-done .alur-no::after{content:'\\2713';position:absolute;inset:0;color:#fff;font-size:15px;line-height:22px}
+.alur-tag{position:absolute;top:6px;right:6px;z-index:3;padding:3px 9px;border-radius:999px;background:#ffd34d;color:#5e3716;font:800 12px/1.2 'Nunito',system-ui,sans-serif;border:2px solid #5e3716;box-shadow:0 2px 0 rgba(0,0,0,.25);pointer-events:none;white-space:nowrap}
+.alur-tag.kecil{background:rgba(255,255,255,.88);border-color:rgba(94,55,22,.45);font-weight:700;font-size:11px;box-shadow:none}
+.menu-card.alur-now{outline:4px solid #ffd34d;outline-offset:-3px;z-index:2;animation:alurDenyut 1.4s ease-in-out infinite}
+.alur-now .alur-tag{animation:alurLompat 1s ease-in-out infinite}
+@keyframes alurDenyut{0%,100%{box-shadow:0 0 0 0 rgba(255,211,77,.9),0 0 16px 2px rgba(255,211,77,.7);transform:scale(1)}50%{box-shadow:0 0 0 8px rgba(255,211,77,0),0 0 26px 6px rgba(255,211,77,.95);transform:scale(1.035)}}
+@keyframes alurLompat{50%{transform:translateY(-3px)}}
+@media (prefers-reduced-motion:reduce){.menu-card.alur-now,.alur-now .alur-tag{animation:none}}`;
+  document.head.appendChild(st);
+
+  /* ---- catat kartu yang sudah dibuka (lewat kartu, dock, atau tautan apa pun) ---- */
+  function tandai() {
+    if (!siswa()) return;
+    const r = (location.hash || '').replace(/^#/, '').split('-')[0];
+    if (RUTE.indexOf(r) < 0) return;
+    const o = muat();
+    if (o.buka.indexOf(r) < 0) { o.buka.push(r); simpan(o); }
+  }
+  window.addEventListener('hashchange', tandai);
+
+  /* ---- pasang nomor, centang, dan sorotan ---- */
+  function dekor(grid) {
+    const o = muat();
+    let giliran = null;
+    for (let i = 0; i < RUTE.length; i++) { if (o.buka.indexOf(RUTE[i]) < 0) { giliran = RUTE[i]; break; } }
+    const semua = !giliran;
+
+    Array.from(grid.querySelectorAll(':scope > .menu-card')).forEach(el => {
+      const r = el.getAttribute('data-go'), i = RUTE.indexOf(r), latihan = LATIHAN.indexOf(r) >= 0;
+      if (i < 0 && !latihan) return;
+      let tag = el.querySelector(':scope > .alur-tag');
+      let teks = '', kecil = false, now = false;
+
+      if (i >= 0) {
+        el.classList.add('alur-step');
+        let b = el.querySelector(':scope > .alur-no');
+        if (!b) { b = document.createElement('span'); b.className = 'alur-no'; b.textContent = String(i + 1); el.appendChild(b); }
+        el.classList.toggle('alur-done', o.buka.indexOf(r) >= 0);
+        if (r === giliran) { now = true; teks = o.buka.length ? '\u25B6 Lanjut di sini' : '\u25B6 Mulai di sini'; }
+      } else {
+        el.classList.add('alur-latihan');
+        if (semua && r === 'games') { now = true; teks = '\u25B6 Ayo berlatih'; }
+        else { teks = 'Latihan'; kecil = true; }
+      }
+      el.classList.toggle('alur-now', now);
+      if (teks) {
+        if (!tag) { tag = document.createElement('span'); el.appendChild(tag); }
+        const cls = 'alur-tag' + (kecil ? ' kecil' : '');
+        if (tag.className !== cls) tag.className = cls;
+        if (tag.textContent !== teks) tag.textContent = teks;
+      } else if (tag) tag.remove();
+    });
+
+    /* teks pemandu di samping menyesuaikan dengan langkah berikutnya */
+    const p = document.querySelector('#app .hub-side .guide-bubble p');
+    if (p) {
+      const nm = (window.PP && PP.nm) ? PP.nm() : '';
+      let t;
+      if (semua) t = 'Hebat, ' + nm + '! Urutan belajar selesai. Lanjut berlatih di Game, Kuis, dan Program Penilaian.';
+      else { const n = RUTE.indexOf(giliran); t = 'Halo, ' + nm + '! Ikuti angka 1 sampai 8. Berikutnya: ' + (n + 1) + '. ' + LANGKAH[n][1] + '.'; }
+      if (p.textContent !== t) p.textContent = t;
+    }
+
+    /* sambutan sekali per siswa */
+    if (!o.intro) {
+      o.intro = true; simpan(o);
+      setTimeout(function () {
+        const m = document.getElementById('modal');
+        if (!m || !m.hidden || document.body.dataset.screen !== 'menu') return;
+        const esc = (window.PP && PP.esc) ? PP.esc : (s => s);
+        PP.ui.modal('<div style="text-align:center;padding:6px 0">' +
+          '<div style="width:84px;margin:0 auto 6px">' + PP.img('owl_2', '', 'Hoo-Pytha') + '</div>' +
+          '<h3 style="margin:0 0 8px">Selamat datang, ' + esc(PP.nm()) + '!</h3>' +
+          '<p class="modal-text">Ikuti kartu bernomor <b>1 sampai 8</b>. Mulai dari kartu yang <b>bersinar</b>. Setelah dibuka, sinarnya pindah ke langkah berikutnya.</p>' +
+          '<p class="modal-text small">Kamu tetap boleh membuka fitur lain kapan saja.</p>' +
+          '<div class="row center"><button class="btn green" data-close>Siap, mulai!</button></div></div>');
+      }, 600);
+    }
+  }
+
+  function cek() {
+    if (document.body.dataset.screen !== 'menu' || !siswa()) return;
+    const g = document.querySelector('#app .menu-grid');
+    if (g) dekor(g);
+  }
+  function pasang() {
+    const host = document.getElementById('app') || document.body;
+    new MutationObserver(cek).observe(host, { childList: true, subtree: true });
+    cek();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', pasang); else pasang();
+})();
