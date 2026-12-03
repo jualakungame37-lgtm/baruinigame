@@ -381,16 +381,18 @@
   const st = document.createElement('style'); st.id = 'profil-css';
   st.textContent = `
 .reg .av-group,
-.reg fieldset.avs:not(:has(.av-group)){display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:10px!important;align-items:stretch;justify-content:stretch}
-.reg #pfGForm fieldset.avs{grid-template-columns:repeat(6,minmax(0,1fr))!important}
-.reg .avs .av{width:auto!important;min-width:0!important;max-width:none!important;margin:0!important;box-sizing:border-box;display:flex!important;flex-direction:column;align-items:center;justify-content:flex-start;padding:6px 6px 8px}
+.reg fieldset.avs:not(:has(.av-group)){display:grid!important;box-sizing:border-box;width:100%!important;max-width:100%!important;align-self:stretch;grid-template-columns:repeat(5,minmax(96px,1fr))!important;gap:10px!important;align-items:stretch;justify-content:stretch}
+.reg #pfGForm fieldset.avs{grid-template-columns:repeat(6,minmax(84px,1fr))!important}
+.reg .avs .av{width:auto!important;min-width:96px!important;max-width:none!important;margin:0!important;box-sizing:border-box;display:flex!important;flex-direction:column;align-items:center;justify-content:flex-start;padding:6px 6px 8px;writing-mode:horizontal-tb!important;overflow:hidden}
+.reg #pfGForm .avs .av{min-width:84px!important}
 .reg .avs .av-pic{display:block!important;width:100%!important;height:112px!important;min-height:0!important;max-height:none!important;overflow:hidden}
 .reg .avs .av-pic img{width:100%!important;height:100%!important;object-fit:contain;object-position:center bottom}
-.reg .avs .av-nm{font-size:13px;line-height:1.2;text-align:center;margin-top:4px}
+.reg .avs .av-nm{display:block!important;width:100%;font-size:13px;line-height:1.2;text-align:center;margin-top:4px;white-space:normal;word-break:normal;overflow-wrap:anywhere;writing-mode:horizontal-tb!important}
 .reg .av-sec-label{margin:4px 0 6px}
 @media (max-width:640px){
-  .reg .av-group,.reg fieldset.avs:not(:has(.av-group)){grid-template-columns:repeat(3,minmax(0,1fr))!important}
-  .reg #pfGForm fieldset.avs{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+  .reg .av-group,.reg fieldset.avs:not(:has(.av-group)){grid-template-columns:repeat(3,minmax(88px,1fr))!important}
+  .reg #pfGForm fieldset.avs{grid-template-columns:repeat(3,minmax(88px,1fr))!important}
+  .reg .avs .av{min-width:88px!important}
   .reg .avs .av-pic{height:96px!important}
 }`;
   document.head.appendChild(st);
