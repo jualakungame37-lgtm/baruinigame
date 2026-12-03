@@ -351,3 +351,47 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', pasang); else pasang();
 })();
+
+/* =========================================================
+   LAYAR PROFIL / PENDAFTARAN
+   1) Tombol biru "kembali" di HUD (samping judul): sebelumnya tidak berfungsi saat
+      pendaftaran karena tujuannya "menu", sedangkan menu terkunci sebelum terdaftar,
+      sehingga pengguna dipantulkan kembali ke profil. Sekarang:
+        - belum terdaftar  -> kembali ke tampilan awal (MULAI PETUALANGAN)
+        - sudah terdaftar  -> kembali ke halaman sebelumnya (perilaku lama)
+   2) Pilihan karakter disusun menjadi kisi (5 kolom di layar lebar, 3 di layar sempit)
+      sehingga tidak memanjang ke bawah dan tidak ada ruang kosong di sampingnya.
+   ========================================================= */
+(function () {
+  'use strict';
+  if (window.PP && PP.acts && typeof PP.acts.back === 'function') {
+    const asli = PP.acts.back;
+    PP.acts.back = function (a, b) {
+      if (!PP.registered()) {
+        try { PP.ui.close(); } catch (e) { }
+        PP.ctx.afterProfile = null;
+        PP.ctx.isGuru = false;
+        PP.go('splash');
+        return;
+      }
+      asli.call(this, a, b);
+    };
+  }
+
+  const st = document.createElement('style'); st.id = 'profil-css';
+  st.textContent = `
+.reg .av-group,
+.reg fieldset.avs:not(:has(.av-group)){display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:10px!important;align-items:stretch;justify-content:stretch}
+.reg #pfGForm fieldset.avs{grid-template-columns:repeat(6,minmax(0,1fr))!important}
+.reg .avs .av{width:auto!important;min-width:0!important;max-width:none!important;margin:0!important;box-sizing:border-box;display:flex!important;flex-direction:column;align-items:center;justify-content:flex-start;padding:6px 6px 8px}
+.reg .avs .av-pic{display:block!important;width:100%!important;height:112px!important;min-height:0!important;max-height:none!important;overflow:hidden}
+.reg .avs .av-pic img{width:100%!important;height:100%!important;object-fit:contain;object-position:center bottom}
+.reg .avs .av-nm{font-size:13px;line-height:1.2;text-align:center;margin-top:4px}
+.reg .av-sec-label{margin:4px 0 6px}
+@media (max-width:640px){
+  .reg .av-group,.reg fieldset.avs:not(:has(.av-group)){grid-template-columns:repeat(3,minmax(0,1fr))!important}
+  .reg #pfGForm fieldset.avs{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+  .reg .avs .av-pic{height:96px!important}
+}`;
+  document.head.appendChild(st);
+})();
